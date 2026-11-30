@@ -3,841 +3,271 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C3 | Chatbot AI Đa Năng</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script type="text/javascript" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#4f46e5',
-                        secondary: '#1e1b4b',
-                        dark: {
-                            bg: '#0f172a',
-                            text: '#e2e8f0',
-                            sidebar: '#1e293b',
-                            hover: '#334155'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Calibri', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
+    <title>Chatbot Tư Vấn Tuyển Sinh &amp; Định Hướng</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
     <style>
+        :root {
+            --primary: #2193B0;
+            --secondary: #6DD5ED;
+            --dark: #2c3e50;
+            --bg: #f8fafc;
+        }
+
         body {
-            font-family: 'Calibri', sans-serif;
-            background-color: #0f172a;
-            color: #e2e8f0;
+            font-family: 'Open Sans', sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-        
-        .hide-scrollbar::-webkit-scrollbar {
-            display: none;
+
+        .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
-        
-        .hide-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        
-        .typing-dots::after {
-            content: '...';
-            animation: typing 1.5s infinite;
-        }
-        
-        @keyframes typing {
-            0% { content: '.'; }
-            33% { content: '..'; }
-            66% { content: '...'; }
-        }
-        
-        .code-block {
-            position: relative;
-            margin: 1rem 0;
-            border-radius: 0.75rem;
-            overflow: hidden;
-            background-color: #1e293b;
-        }
-        
-        .code-header {
-            font-family: monospace;
-            user-select: none;
-        }
-        
-        .copy-code-btn {
-            transition: all 0.2s;
-            cursor: pointer;
-        }
-        
-        .copy-code-btn:hover {
-            color: #ffffff;
-        }
-        
-        pre {
-            margin: 0 !important;
-            padding: 1rem !important;
-            background-color: #1e293b !important;
-            border-radius: 0 0 0.75rem 0.75rem;
-        }
-        
-        .markdown p {
-            margin-bottom: 1rem;
-            line-height: 1.6;
-        }
-        
-        .markdown ul, .markdown ol {
-            margin-bottom: 1rem;
-            padding-left: 1.5rem;
-        }
-        
-        .markdown li {
-            margin-bottom: 0.5rem;
-        }
-        
-        .markdown code:not(pre code) {
-            background-color: #334155;
-            padding: 0.2rem 0.4rem;
-            border-radius: 0.25rem;
-            font-family: monospace;
-            color: #e2e8f0;
-        }
-        
-        .markdown strong {
+
+        .topbar a {
+            color: var(--primary);
+            text-decoration: none;
             font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
-        
-        .markdown em {
-            font-style: italic;
+
+        .topbar h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.15em;
+            margin: 0;
         }
-        
-        .markdown h1, .markdown h2, .markdown h3, .markdown h4 {
-            font-weight: 600;
-            margin-top: 1.5rem;
-            margin-bottom: 1rem;
-        }
-        
-        .markdown h1 {
-            font-size: 1.5rem;
-            line-height: 2rem;
-        }
-        
-        .markdown h2 {
-            font-size: 1.25rem;
-            line-height: 1.75rem;
-        }
-        
-        .markdown h3 {
-            font-size: 1.125rem;
-            line-height: 1.75rem;
-        }
-        
-        .markdown h4 {
-            font-size: 1rem;
-            line-height: 1.5rem;
-        }
-        
-        .markdown table {
+
+        .main-wrap {
+            flex: 1;
+            max-width: 920px;
             width: 100%;
-            border-collapse: collapse;
-            margin: 1rem 0;
-            border-radius: 0.75rem;
+            margin: 20px auto;
+            padding: 0 16px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notice-bar {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.88em;
+            margin-bottom: 12px;
+        }
+
+        .chat-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            height: 560px;
             overflow: hidden;
         }
-        
-        .markdown th, .markdown td {
-            padding: 0.5rem 1rem;
-            border: 1px solid #334155;
-            text-align: left;
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: #f8fafc;
         }
-        
-        .markdown th {
-            background-color: #1e293b;
-            font-weight: 600;
+
+        .msg {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            line-height: 1.6;
+            font-size: 0.95em;
         }
-        
-        .markdown blockquote {
-            border-left: 4px solid #475569;
-            padding-left: 1rem;
-            margin: 1rem 0;
-            color: #94a3b8;
-            border-radius: 0.75rem;
-            background-color: rgba(30, 41, 59, 0.5);
+
+        .bot {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
         }
-        
-        .user-message {
+
+        .user {
+            background: linear-gradient(135deg, #6DD5ED, #2193B0);
+            color: #ffffff;
             align-self: flex-end;
-            background-color: #4f46e5;
-            border-radius: 1rem 1rem 0.25rem 1rem;
-            max-width: 80%;
-            margin-left: auto;
-            padding: 0.75rem 1rem;
-        }
-        
-        .bot-message {
-            align-self: flex-start;
-            background-color: #1e293b;
-            border-radius: 1rem 1rem 1rem 0.25rem;
-            max-width: 90%;
-            margin-right: auto;
-            padding: 0.75rem 1rem;
-        }
-        
-        .typing-indicator {
-            align-self: flex-start;
-            background-color: #1e293b;
-            border-radius: 1rem 1rem 1rem 0.25rem;
-            max-width: 80%;
-            margin-right: auto;
-            padding: 0.75rem 1rem;
-        }
-        
-        .message-content {
-            word-wrap: break-word;
+            border-bottom-right-radius: 4px;
             white-space: pre-wrap;
         }
-        
-        .transition-all {
-            transition-property: all;
-            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-            transition-duration: 150ms;
-        }
-        
-        .continue-btn {
-            background-color: #4f46e5;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            cursor: pointer;
-            margin-top: 10px;
-            font-size: 14px;
-        }
-        
-        .continue-btn:hover {
-            background-color: #4338ca;
+
+        .msg p { margin: 0 0 8px 0; }
+        .msg p:last-child { margin-bottom: 0; }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+            padding: 14px;
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
         }
 
-        .quality-indicator {
-            font-size: 12px;
-            color: #94a3b8;
-            margin-top: 5px;
-            padding-top: 5px;
-            border-top: 1px solid #334155;
+        .chat-form textarea {
+            flex: 1;
+            resize: none;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-family: inherit;
+            font-size: 0.95em;
         }
-        
-        #chat-messages {
-            min-height: 100%;
+
+        .chat-form textarea:focus {
+            outline: 2px solid var(--primary);
+            border-color: var(--primary);
+        }
+
+        .chat-form button {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            padding: 0 20px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            text-align: center;
+            padding: 14px 16px;
+            font-size: 0.85em;
         }
     </style>
 </head>
-<body class="h-screen flex flex-col bg-dark-bg text-dark-text transition-all">
+<body>
+    <header class="topbar">
+        <a href="index.html"><i class="fas fa-arrow-left"></i> Trang chủ</a>
+        <h1>Chatbot Tư Vấn Tuyển Sinh &amp; Định Hướng</h1>
+        <span></span>
+    </header>
 
-    <div id="app" class="flex flex-1 overflow-hidden">
-
-        <!-- Sidebar -->
-        <div id="sidebar" class="w-48 bg-dark-sidebar shadow-lg border-r border-gray-700 flex flex-col h-full">
-            <div class="p-3">
-                <button id="new-chat-btn" class="w-10 h-10 flex items-center justify-center bg-primary hover:bg-primary/90 text-white rounded-md transition" title="Tạo cuộc trò chuyện mới">
-                    <i class="fa-solid fa-plus"></i>
-                </button>
-            </div>
-            
-            <div id="chat-history" class="flex-1 overflow-y-auto hide-scrollbar p-2 space-y-1">
-            </div>
+    <div class="main-wrap">
+        <div class="notice-bar">
+            <i class="fas fa-info-circle"></i>
+            <strong>Nguyên tắc dữ liệu:</strong> Trợ lý chỉ trả lời dựa trên dữ liệu chính thức được cung cấp, luôn ghi rõ nguồn và trả lời <em>"Chưa có thông tin"</em> nếu chưa có số liệu xác thực. Thông tin chỉ mang tính chất tham khảo; không nhập họ tên.
         </div>
-        
-        <!-- Main Chat Area -->
-        <div class="flex-1 flex flex-col h-full overflow-hidden">
-            <header class="p-4 border-b border-gray-700 bg-dark-bg">
-                <h1 class="text-xl font-semibold text-left">C3 | Chatbot AI Đa Năng - Tư vấn tuyển sinh 2026</h1>
-            </header>
-            
-            <div id="chat-container" class="flex-1 overflow-y-auto hide-scrollbar p-4 bg-gray-900">
-                <div id="chat-messages" class="flex flex-col gap-3 mx-auto max-w-3xl w-full">
-                    <!-- Messages will be inserted here -->
-                </div>
-                
-                <!-- Typing Indicator -->
-                <div id="typing-indicator" class="hidden max-w-3xl mx-auto mt-2">
-                    <div class="typing-indicator">
-                        <span class="typing-dots">AI đang suy nghĩ</span>
-                    </div>
+
+        <div class="chat-card">
+            <div class="chat-messages" id="chat-messages">
+                <div class="msg bot">
+                    Xin chào! Bạn có thể hỏi về thông tin tuyển sinh, ngành học hoặc định hướng dựa trên tài liệu chính thức đã nạp (ví dụ: Đại học Huế và các trường liên quan). Nếu câu hỏi nằm ngoài dữ liệu chính thức đã có, hệ thống sẽ báo rõ <strong>Chưa có thông tin</strong> thay vì suy đoán.
                 </div>
             </div>
 
-            <!-- Control Buttons -->
-            <div id="stop-button-container" class="hidden max-w-3xl mx-auto p-2">
-                <button id="stop-response-btn" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm transition">
-                    <i class="fas fa-stop mr-2"></i>Dừng phản hồi
-                </button>
-            </div>
-            
-            <div id="continue-button-container" class="hidden max-w-3xl mx-auto p-2">
-                <button id="continue-response-btn" class="continue-btn">
-                    <i class="fas fa-arrow-down mr-2"></i>Tiếp tục câu trả lời
-                </button>
-            </div>
-
-            <!-- Input Area -->
-            <div class="p-4 border-t border-gray-700 bg-dark-bg">
-                <div class="max-w-3xl mx-auto">
-                    <form id="chat-form" class="relative">
-                        <textarea 
-                            id="message-input" 
-                            class="w-full p-4 pr-12 rounded-lg border border-gray-600 bg-dark-hover resize-none focus:outline-none focus:ring-2 focus:ring-primary text-white"
-                            placeholder="Nhập câu hỏi tuyển sinh của bạn..."
-                            rows="1"
-                        ></textarea>
-                        <button type="submit" class="absolute right-3 bottom-3 text-primary hover:text-primary/80 transition" id="send-button">
-                            <i class="fas fa-paper-plane text-xl"></i>
-                        </button>
-                    </form>
-                </div>
-            </div>
+            <form class="chat-form" id="chat-form">
+                <textarea id="chat-input" rows="2" placeholder="Nhập câu hỏi tuyển sinh / định hướng của bạn..."></textarea>
+                <button type="submit" id="send-btn"><i class="fas fa-paper-plane"></i> Gửi</button>
+            </form>
         </div>
     </div>
-    
-    <script type="module">
 
-        // DOM Elements
-        const chatContainer = document.getElementById('chat-container');
-        const chatMessages = document.getElementById('chat-messages');
+    <footer>
+        <p><strong>Dự án:</strong> Hệ Thống Hỗ Trợ Học Tập &amp; Hướng Nghiệp Thông Minh • <strong>Nhóm tác giả:</strong> Nhóm Nghiên cứu Học sinh</p>
+        <p>Thông tin chỉ mang tính chất tham khảo. Vui lòng kiểm tra trực tiếp đề án tuyển sinh chính thức của từng cơ sở đào tạo.</p>
+    </footer>
+
+    <script>
+        // Khu vực nạp nguồn dữ liệu chính thức (bổ sung thông tin đề án/điểm chuẩn xác thực tại đây)
+        const OFFICIAL_ADMISSIONS_CONTEXT = `
+[NGUỒN DỮ LIỆU CHÍNH THỨC HIỆN CÓ]
+- Hiện chưa nạp sẵn bảng điểm chuẩn chi tiết từng ngành năm 2025 của Trường Đại học Khoa học – Đại học Huế vào bộ nhớ tĩnh của trang.
+- Quy tắc bắt buộc: Nếu người dùng hỏi điểm chuẩn cụ thể, chỉ tiêu, mã xét tuyển hoặc thông tin chưa có trong phần [NGUỒN DỮ LIỆU CHÍNH THỨC HIỆN CÓ] (và không được cung cấp kèm nguồn chính thức xác thực), phải trả lời rõ: "Chưa có thông tin chính thức trong dữ liệu hiện có của hệ thống" và hướng dẫn người dùng đối chiếu đề án tuyển sinh chính thức của Đại học Huế / cơ sở đào tạo.
+`;
+
         const chatForm = document.getElementById('chat-form');
-        const messageInput = document.getElementById('message-input');
-        const sendButton = document.getElementById('send-button');
-        const newChatBtn = document.getElementById('new-chat-btn');
-        const chatHistory = document.getElementById('chat-history');
-        const typingIndicator = document.getElementById('typing-indicator');
-        const stopButtonContainer = document.getElementById('stop-button-container');
-        const continueButtonContainer = document.getElementById('continue-button-container');
-        const continueResponseBtn = document.getElementById('continue-response-btn');
-        const stopResponseBtn = document.getElementById('stop-response-btn');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+        const sendBtn = document.getElementById('send-btn');
+        let isBusy = false;
 
-        // State
-        let chats = [];
-        let currentChatId = null;
-        let isSending = false;
-        let isStopped = false;
-        let lastUserMessage = "";
-        let abortController = null;
-
-        // =============================================
-        // HÀM TẠO PROMPT NGẮN GỌN - TRÁNH DÀI DÒNG
-        // =============================================
-        function createShortPrompt(userMessage) {
-            const lowerMsg = userMessage.toLowerCase();
-            
-            if (lowerMsg.includes('bác sĩ') || lowerMsg.includes('y khoa')) {
-                return `Trả lời NGẮN GỌN trong 2-3 câu: Ngành Y khoa tuyển sinh khối B00 (Toán-Hóa-Sinh). Một số trường xét thêm A00 (Toán-Lý-Hóa). Điểm chuẩn 2025-2026 dự kiến 26-28 điểm.`;
-            }
-            
-            if (lowerMsg.includes('cntt') || lowerMsg.includes('công nghệ thông tin')) {
-                return `Trả lời NGẮN GỌN: Ngành CNTT xét tuyển khối A00 (Toán-Lý-Hóa), A01 (Toán-Lý-Anh), D01 (Toán-Văn-Anh). Điểm chuẩn top trên 26, top giữa 23-25.`;
-            }
-            
-            if (lowerMsg.includes('điểm chuẩn')) {
-                return `Trả lời NGẮN GỌN về điểm chuẩn: Điểm chuẩn 2025-2026 dao động tùy trường. Top đầu 26-28, top giữa 22-25, top dưới 18-21. Bạn muốn hỏi trường cụ thể nào?`;
-            }
-            
-            if (lowerMsg.includes('học bổng')) {
-                return `Trả lời NGẮN GỌN về học bổng: Có 4 loại: toàn phần, bán phần, tài năng, khuyến khích. Yêu cầu: điểm TB 8.0+, hạnh kiểm tốt, hoạt động ngoại khóa.`;
-            }
-            
-            if (lowerMsg.includes('lộ trình') || lowerMsg.includes('học thế nào')) {
-                return `Trả lời NGẮN GỌN về lộ trình: Lớp 10: nắm chắc kiến thức cơ bản. Lớp 11: học chuyên sâu môn xét tuyển. Lớp 12: luyện đề, ôn thi tốt nghiệp.`;
-            }
-            
-            return `Trả lời câu hỏi sau một cách NGẮN GỌN, chỉ 2-3 câu, đi thẳng vào vấn đề, không lan man: "${userMessage}"`;
+        function addMessage(role, htmlContent) {
+            const div = document.createElement('div');
+            div.className = `msg ${role}`;
+            div.innerHTML = htmlContent;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return div;
         }
 
-        // Khởi tạo ứng dụng
-        function initApp() {
-            loadChats();
-            setupEventListeners();
-            setupTextareaAutoResize();
-
-            if (chats.length === 0) {
-                createNewChat();
-                setTimeout(() => {
-                    addMessageToUI("assistant", getWelcomeMessage());
-                }, 500);
-            } else {
-                loadChat(chats[0].id);
-            }
-            
-            messageInput.focus();
+        function escapeText(str) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return str.replace(/[&<>"']/g, m => map[m]);
         }
 
-        // Tin nhắn chào mừng - ngắn gọn
-        function getWelcomeMessage() {
-            return `# 👋 **C3 - Tư vấn tuyển sinh 2026**
-
-Hỏi nhanh - Đáp gọn:
-
-- **Ngành Y/Bác sĩ** thi khối nào?
-- **Điểm chuẩn CNTT** bao nhiêu?
-- **Lộ trình học** cho lớp 12?
-- **Học bổng** điều kiện gì?
-
-Nhập câu hỏi của bạn 👇`;
-        }
-
-        // Thiết lập event listeners
-        function setupEventListeners() {
-            chatForm.addEventListener('submit', handleSubmit);
-            
-            messageInput.addEventListener('input', autoResizeTextarea);
-            
-            messageInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    if (messageInput.value.trim() !== '' && !isSending) {
-                        chatForm.dispatchEvent(new Event('submit'));
-                    }
-                }
-            });
-            
-            newChatBtn.addEventListener('click', createNewChat);
-            
-            stopResponseBtn.addEventListener('click', () => {
-                isStopped = true;
-                if (abortController) {
-                    abortController.abort();
-                }
-                stopButtonContainer.classList.add('hidden');
-                continueButtonContainer.classList.remove('hidden');
-                typingIndicator.classList.add('hidden');
-                isSending = false;
-            });
-        }
-  
-        // Tự động điều chỉnh kích thước textarea
-        function setupTextareaAutoResize() {
-            autoResizeTextarea();
-        }
-
-        function autoResizeTextarea() {
-            messageInput.style.height = 'auto';
-            const newHeight = Math.min(messageInput.scrollHeight, 150);
-            messageInput.style.height = `${newHeight}px`;
-        }
-
-        // Xử lý gửi tin nhắn
-        async function handleSubmit(e) {
+        chatForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
-            const userMessage = messageInput.value.trim();
-            if (!userMessage || isSending) return;
+            const q = chatInput.value.trim();
+            if (!q || isBusy) return;
 
-            if (!currentChatId) {
-                createNewChat();
-                await new Promise(resolve => setTimeout(resolve, 100));
-            }
+            addMessage('user', escapeText(q));
+            chatInput.value = '';
+            isBusy = true;
+            sendBtn.disabled = true;
 
-            const currentChat = chats.find(chat => chat.id === currentChatId);
-            if (!currentChat) return;
+            const loadingEl = addMessage('bot', '<em>Đang kiểm tra nguồn dữ liệu và phản hồi...</em>');
 
-            // Reset state
-            isSending = true;
-            isStopped = false;
-            abortController = new AbortController();
-            
-            // Thêm tin nhắn user vào UI
-            addMessageToUI("user", userMessage);
-            
-            // Lưu tin nhắn user
-            currentChat.messages.push({ 
-                role: "user", 
-                content: userMessage,
-                timestamp: new Date().toISOString()
-            });
+            const prompt = `Bạn là trợ lý tư vấn tuyển sinh đại học.
+TUYỆT ĐỐI TUÂN THỦ CÁC QUY TẮC SAU:
+1. Chỉ sử dụng thông tin có trong phần [NGUỒN DỮ LIỆU CHÍNH THỨC HIỆN CÓ] dưới đây. Không tự bịa, không đoán điểm chuẩn hay gán số liệu của trường/năm khác.
+2. Nếu không có dữ liệu xác thực cho câu hỏi của người dùng, hãy trả lời rõ: "Chưa có thông tin chính thức trong dữ liệu hiện có."
+3. Mọi câu trả lời đều phải có mục **Nguồn:** ghi rõ nguồn (hoặc ghi rõ thiếu dữ liệu từ nguồn chính thức nào).
+4. Cuối mỗi câu trả lời luôn kèm dòng: "*Lưu ý: Thông tin chỉ mang tính chất tham khảo.*"
 
-            saveChats();
-            updateChatTitle(currentChat);
+${OFFICIAL_ADMISSIONS_CONTEXT}
 
-            // Clear input
-            messageInput.value = "";
-            autoResizeTextarea();
-            
-            // Hiển thị indicators
-            typingIndicator.classList.remove("hidden"); // SỬA LẠI THÀNH remove ĐỂ HIỂN THỊ
-            stopButtonContainer.classList.remove("hidden");
-            continueButtonContainer.classList.add("hidden");
+Câu hỏi của người dùng: ${q}`;
 
             try {
-                // Tạo message container cho bot
-                const messageDiv = document.createElement('div');
-                messageDiv.className = 'bot-message';
-                messageDiv.innerHTML = '<div class="message-content markdown"></div>';
-                chatMessages.appendChild(messageDiv);
-                
-                const contentDiv = messageDiv.querySelector('.message-content');
-                
-                // SỬ DỤNG PROMPT NGẮN GỌN
-                const shortPrompt = createShortPrompt(userMessage);
-
-                // Lấy lịch sử chat (trừ đi tin nhắn mới nhất vừa được push vào mảng)
-                // Để tránh trùng lặp khi API nhận dữ liệu
-                const historyToSend = currentChat.messages.slice(0, -1).map(msg => ({
-                    role: msg.role,
-                    content: msg.content
-                }));
-                
-                const response = await fetch("/api/chat", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    // Thêm type: 'tuvan' để định tuyến API Key
-                    body: JSON.stringify({
-                        message: shortPrompt,
-                        history: historyToSend,
-                        type: 'tuvan'
-                    }),
-                    signal: abortController.signal
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: prompt, type: 'tuvan' })
                 });
+                const data = await res.json();
+                chatMessages.removeChild(loadingEl);
 
-                if (!response.ok) {
-                    throw new Error("API lỗi: " + response.status);
+                if (!res.ok) {
+                    addMessage('bot', `Lỗi khi gọi dịch vụ: ${escapeText(data.error || 'Không xác định')}<br><em>Lưu ý: Thông tin chỉ mang tính chất tham khảo.</em>`);
+                } else {
+                    const text = data.reply || 'Chưa có thông tin chính thức.';
+                    const rendered = DOMPurify.sanitize(marked.parse(text));
+                    addMessage('bot', rendered);
                 }
-
-                const data = await response.json();
-
-                const fullResponse =
-                    data.reply ||
-                    data.text ||
-                    data.response ||
-                    "Không có phản hồi";
-
-                contentDiv.innerHTML = formatMessage(fullResponse);
-                scrollToBottom();
-
-                if (!isStopped && fullResponse) {
-                    // Lưu tin nhắn bot
-                    currentChat.messages.push({ 
-                        role: "assistant", 
-                        content: fullResponse,
-                        timestamp: new Date().toISOString()
-                    });
-                    saveChats();
-                    
-                } else if (isStopped) {
-                    contentDiv.innerHTML = formatMessage(fullResponse + "\n\n_[Đã dừng]_");
-                }
-                
-            } catch (error) {
-                console.error("Lỗi:", error);
-                // Nếu bị huỷ request bằng nút Dừng, không hiện lỗi
-                if (error.name !== 'AbortError') {
-                    addMessageToUI("assistant", "❌ Lỗi: " + error.message);
-                }
-                
+            } catch (err) {
+                chatMessages.removeChild(loadingEl);
+                addMessage('bot', `Không thể kết nối máy chủ: ${escapeText(err.message)}<br><em>Lưu ý: Thông tin chỉ mang tính chất tham khảo.</em>`);
             } finally {
-                isSending = false;
-                typingIndicator.classList.add("hidden");
-                stopButtonContainer.classList.add("hidden");
-                scrollToBottom();
+                isBusy = false;
+                sendBtn.disabled = false;
             }
-        }
-
-        // Thêm tin nhắn vào UI
-        function addMessageToUI(role, content) {
-            const messageDiv = document.createElement('div');
-            messageDiv.className = role === 'user' ? 'user-message' : 'bot-message';
-            
-            const formattedContent = formatMessage(content);
-            messageDiv.innerHTML = `<div class="message-content markdown">${formattedContent}</div>`;
-            
-            chatMessages.appendChild(messageDiv);
-            scrollToBottom();
-        }
-
-        // Format message với markdown
-        function formatMessage(content) {
-            if (!content) return '';
-
-            // Escape HTML
-            content = escapeHtml(content);
-            
-            // Format code blocks
-            content = content.replace(/```([\w]*)\n([\s\S]*?)```/g, (match, lang, code) => {
-                const langDisplay = lang ? lang : 'text';
-                return `<div class="code-block">
-                    <div class="code-header flex justify-between items-center px-3 py-2 bg-gray-800 text-gray-300 text-xs rounded-t-md">
-                        <span>${langDisplay}</span>
-                        <button class="copy-code-btn hover:text-white" onclick="copyToClipboard(this)" data-code="${encodeURIComponent(code.trim())}">
-                            <i class="fas fa-copy mr-1"></i>Copy
-                        </button>
-                    </div>
-                    <pre><code class="language-${lang || 'text'}">${code.trim()}</code></pre>
-                </div>`;
-            });
-
-            // Format headings
-            content = content.replace(/^### (.*$)/gm, '<h3>$1</h3>');
-            content = content.replace(/^## (.*$)/gm, '<h2>$1</h2>');
-            content = content.replace(/^# (.*$)/gm, '<h1>$1</h1>');
-
-            // Format bold and italic
-            content = content.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-            content = content.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-
-            // Format lists
-            const lines = content.split('\n');
-            let inList = false;
-            let formattedLines = [];
-            
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-                
-                if (line.match(/^[-*+]\s/)) {
-                    if (!inList) {
-                        formattedLines.push('<ul class="list-disc pl-5 mb-3 space-y-1">');
-                        inList = 'ul';
-                    }
-                    formattedLines.push(`<li>${line.substring(2)}</li>`);
-                }
-                else if (line.match(/^\d+\.\s/)) {
-                    if (!inList) {
-                        formattedLines.push('<ol class="list-decimal pl-5 mb-3 space-y-1">');
-                        inList = 'ol';
-                    }
-                    formattedLines.push(`<li>${line.substring(line.indexOf('.') + 2)}</li>`);
-                }
-                else {
-                    if (inList) {
-                        formattedLines.push(`</${inList}>`);
-                        inList = false;
-                    }
-                    
-                    if (line.trim() === '') {
-                        formattedLines.push('<br>');
-                    } else if (!line.startsWith('<h') && !line.startsWith('<p')) {
-                        formattedLines.push(`<p class="mb-3">${line}</p>`);
-                    } else {
-                        formattedLines.push(line);
-                    }
-                }
-            }
-            
-            if (inList) {
-                formattedLines.push(`</${inList}>`);
-            }
-            
-            return formattedLines.join('');
-        }
-
-        // Escape HTML
-        function escapeHtml(text) {
-            const map = {
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            };
-            return text.replace(/[&<>"']/g, m => map[m]);
-        }
-
-        // Scroll xuống cuối
-        function scrollToBottom() {
-            setTimeout(() => {
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-            }, 50);
-        }
-
-        // Tạo cuộc trò chuyện mới
-        function createNewChat() {
-            const newChat = {
-                id: Date.now().toString(),
-                title: 'Cuộc trò chuyện mới',
-                messages: [],
-                createdAt: new Date().toISOString()
-            };
-
-            chats.unshift(newChat);
-            saveChats();
-            renderChatHistory();
-            loadChat(newChat.id);
-            
-            messageInput.focus();
-        }
-
-        // Load cuộc trò chuyện
-        function loadChat(chatId) {
-            currentChatId = chatId;
-
-            document.querySelectorAll('.chat-item').forEach(item => {
-                if (item.dataset.id === chatId) {
-                    item.classList.add('bg-dark-hover');
-                } else {
-                    item.classList.remove('bg-dark-hover');
-                }
-            });
-
-            chatMessages.innerHTML = '';
-
-            const currentChat = chats.find(chat => chat.id === chatId);
-            if (currentChat && currentChat.messages.length > 0) {
-                currentChat.messages.forEach(message => {
-                    addMessageToUI(message.role, message.content);
-                });
-            } else if (currentChat && currentChat.messages.length === 0) {
-                addMessageToUI("assistant", getWelcomeMessage());
-            }
-            
-            scrollToBottom();
-        }
-
-        // Xóa cuộc trò chuyện
-        function deleteChat(chatId, event) {
-            event.stopPropagation();
-            chats = chats.filter(chat => chat.id !== chatId);
-            saveChats();
-            renderChatHistory();
-
-            if (chatId === currentChatId) {
-                if (chats.length > 0) {
-                    loadChat(chats[0].id);
-                } else {
-                    createNewChat();
-                }
-            }
-        }
-
-        // Cập nhật tiêu đề chat
-        function updateChatTitle(chat) {
-            if (!chat || !chat.messages || chat.messages.length === 0) {
-                chat.title = "Cuộc trò chuyện mới";
-                saveChats();
-                renderChatHistory();
-                return;
-            }
-
-            const firstUserMessage = chat.messages.find(msg => msg.role === "user");
-            if (firstUserMessage) {
-                let title = firstUserMessage.content.substring(0, 40);
-                if (firstUserMessage.content.length > 40) {
-                    title += "...";
-                }
-                chat.title = title || "Cuộc trò chuyện mới";
-            } else {
-                chat.title = "Cuộc trò chuyện mới";
-            }
-
-            saveChats();
-            renderChatHistory();
-        }
-
-        // Render lịch sử chat
-        function renderChatHistory() {
-            chatHistory.innerHTML = '';
-
-            if (chats.length === 0) {
-                chatHistory.innerHTML = `
-                    <div class="text-center p-4 text-gray-400 text-sm">
-                        <i class="fas fa-comments mb-2 text-2xl"></i>
-                        <p>Chưa có cuộc trò chuyện</p>
-                    </div>
-                `;
-                return;
-            }
-
-            chats.forEach(chat => {
-                const chatItem = document.createElement('div');
-                chatItem.className = `chat-item p-2 rounded-md flex items-center justify-between cursor-pointer hover:bg-dark-hover transition-colors group ${chat.id === currentChatId ? 'bg-dark-hover' : ''}`;
-                chatItem.dataset.id = chat.id;
-
-                const chatDate = new Date(chat.createdAt || chat.id);
-                const formattedDate = chatDate.toLocaleDateString('vi-VN', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    day: '2-digit',
-                    month: '2-digit'
-                });
-
-                chatItem.innerHTML = `
-                    <div class="flex items-center gap-2 overflow-hidden flex-1 min-w-0">
-                        <i class="fas fa-message text-gray-400 text-xs"></i>
-                        <div class="min-w-0 flex-1">
-                            <div class="chat-title truncate text-sm font-medium">${chat.title || 'Cuộc trò chuyện mới'}</div>
-                            <div class="text-xs text-gray-400">${formattedDate}</div>
-                        </div>
-                    </div>
-                    <button class="delete-chat-btn text-gray-500 hover:text-red-500 p-1 opacity-0 group-hover:opacity-100 transition">
-                        <i class="fa-solid fa-trash-can text-xs"></i>
-                    </button>
-                `;
-
-                chatItem.addEventListener('click', (e) => {
-                    if (!e.target.closest('.delete-chat-btn')) {
-                        loadChat(chat.id);
-                    }
-                });
-
-                const deleteBtn = chatItem.querySelector('.delete-chat-btn');
-                deleteBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (confirm('Xóa cuộc trò chuyện này?')) {
-                        deleteChat(chat.id, e);
-                    }
-                });
-
-                chatHistory.appendChild(chatItem);
-            });
-        }
-
-        // Load chats từ localStorage
-        function loadChats() {
-            const storedChats = localStorage.getItem('C3-chats');
-            if (storedChats) {
-                try {
-                    chats = JSON.parse(storedChats);
-                    chats.sort((a, b) => new Date(b.createdAt || b.id) - new Date(a.createdAt || a.id));
-                } catch (e) {
-                    console.error("Lỗi parse chats:", e);
-                    chats = [];
-                }
-            } else {
-                chats = [];
-            }
-            
-            renderChatHistory();
-        }
-
-        // Save chats to localStorage
-        function saveChats() {
-            try {
-                localStorage.setItem('C3-chats', JSON.stringify(chats));
-            } catch (e) {
-                console.error("Lỗi save chats:", e);
-            }
-        }
-
-        // Copy code to clipboard
-        window.copyToClipboard = function(button) {
-            const code = decodeURIComponent(button.getAttribute('data-code'));
-            navigator.clipboard.writeText(code).then(() => {
-                const originalHTML = button.innerHTML;
-                button.innerHTML = '<i class="fas fa-check mr-1"></i>Đã copy!';
-                setTimeout(() => {
-                    button.innerHTML = originalHTML;
-                }, 2000);
-            }).catch(err => {
-                console.error('Lỗi copy:', err);
-                alert('Không thể copy code');
-            });
-        };
-        
-        // Khởi tạo app
-        document.addEventListener('DOMContentLoaded', initApp);
+        });
     </script>
 </body>
 </html>
