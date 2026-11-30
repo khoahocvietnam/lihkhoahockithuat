@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chatbot Tư Vấn Tuyển Sinh &amp; Định Hướng</title>
+    <title>Chatbot Tư Vấn Tuyển Sinh</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -11,11 +11,9 @@
     <style>
         :root {
             --primary: #2193B0;
-            --secondary: #6DD5ED;
             --dark: #2c3e50;
             --bg: #f8fafc;
         }
-
         body {
             font-family: 'Open Sans', sans-serif;
             margin: 0;
@@ -25,17 +23,14 @@
             display: flex;
             flex-direction: column;
         }
-
         .topbar {
-            background: #ffffff;
+            background: #fff;
             border-bottom: 1px solid #e2e8f0;
             padding: 14px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
-
         .topbar a {
             color: var(--primary);
             text-decoration: none;
@@ -44,16 +39,14 @@
             align-items: center;
             gap: 8px;
         }
-
         .topbar h1 {
             font-family: 'Montserrat', sans-serif;
             font-size: 1.15em;
             margin: 0;
         }
-
         .main-wrap {
             flex: 1;
-            max-width: 920px;
+            max-width: 900px;
             width: 100%;
             margin: 20px auto;
             padding: 0 16px;
@@ -61,72 +54,52 @@
             display: flex;
             flex-direction: column;
         }
-
-        .notice-bar {
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1e3a8a;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 0.88em;
-            margin-bottom: 12px;
-        }
-
         .chat-card {
-            background: #ffffff;
+            background: #fff;
             border: 1px solid #e2e8f0;
             border-radius: 14px;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
             height: 560px;
             overflow: hidden;
         }
-
         .chat-messages {
             flex: 1;
             overflow-y: auto;
-            padding: 20px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 12px;
             background: #f8fafc;
         }
-
         .msg {
             max-width: 85%;
             padding: 12px 16px;
             border-radius: 14px;
-            line-height: 1.6;
+            line-height: 1.55;
             font-size: 0.95em;
         }
-
         .bot {
-            background: #ffffff;
+            background: #fff;
             border: 1px solid #e2e8f0;
             align-self: flex-start;
-            border-bottom-left-radius: 4px;
         }
-
         .user {
             background: linear-gradient(135deg, #6DD5ED, #2193B0);
-            color: #ffffff;
+            color: #fff;
             align-self: flex-end;
-            border-bottom-right-radius: 4px;
             white-space: pre-wrap;
         }
-
         .msg p { margin: 0 0 8px 0; }
         .msg p:last-child { margin-bottom: 0; }
-
         .chat-form {
             display: flex;
             gap: 10px;
-            padding: 14px;
-            background: #ffffff;
+            padding: 12px 14px;
+            background: #fff;
             border-top: 1px solid #e2e8f0;
         }
-
         .chat-form textarea {
             flex: 1;
             resize: none;
@@ -136,69 +109,60 @@
             font-family: inherit;
             font-size: 0.95em;
         }
-
         .chat-form textarea:focus {
             outline: 2px solid var(--primary);
             border-color: var(--primary);
         }
-
         .chat-form button {
             background: var(--primary);
-            color: #ffffff;
+            color: #fff;
             border: none;
             border-radius: 10px;
-            padding: 0 20px;
+            padding: 0 18px;
             font-weight: 600;
             cursor: pointer;
         }
-
         footer {
-            background-color: #2c3e50;
+            background: #2c3e50;
             color: #ecf0f1;
             text-align: center;
-            padding: 14px 16px;
+            padding: 12px 16px;
             font-size: 0.85em;
         }
+        footer p { margin: 2px 0; }
     </style>
 </head>
 <body>
     <header class="topbar">
         <a href="index.html"><i class="fas fa-arrow-left"></i> Trang chủ</a>
-        <h1>Chatbot Tư Vấn Tuyển Sinh &amp; Định Hướng</h1>
+        <h1>Chatbot Tư Vấn Tuyển Sinh</h1>
         <span></span>
     </header>
 
     <div class="main-wrap">
-        <div class="notice-bar">
-            <i class="fas fa-info-circle"></i>
-            <strong>Nguyên tắc dữ liệu:</strong> Trợ lý chỉ trả lời dựa trên dữ liệu chính thức được cung cấp, luôn ghi rõ nguồn và trả lời <em>"Chưa có thông tin"</em> nếu chưa có số liệu xác thực. Thông tin chỉ mang tính chất tham khảo; không nhập họ tên.
-        </div>
-
         <div class="chat-card">
             <div class="chat-messages" id="chat-messages">
                 <div class="msg bot">
-                    Xin chào! Bạn có thể hỏi về thông tin tuyển sinh, ngành học hoặc định hướng dựa trên tài liệu chính thức đã nạp (ví dụ: Đại học Huế và các trường liên quan). Nếu câu hỏi nằm ngoài dữ liệu chính thức đã có, hệ thống sẽ báo rõ <strong>Chưa có thông tin</strong> thay vì suy đoán.
+                    Xin chào! Bạn cần hỏi thông tin tuyển sinh nào? (Không nhập họ tên).
                 </div>
             </div>
-
             <form class="chat-form" id="chat-form">
-                <textarea id="chat-input" rows="2" placeholder="Nhập câu hỏi tuyển sinh / định hướng của bạn..."></textarea>
-                <button type="submit" id="send-btn"><i class="fas fa-paper-plane"></i> Gửi</button>
+                <textarea id="chat-input" rows="2" placeholder="Nhập câu hỏi..."></textarea>
+                <button type="submit" id="send-btn"><i class="fas fa-paper-plane"></i></button>
             </form>
         </div>
     </div>
 
     <footer>
-        <p><strong>Dự án:</strong> Hệ Thống Hỗ Trợ Học Tập &amp; Hướng Nghiệp Thông Minh • <strong>Nhóm tác giả:</strong> Nhóm Nghiên cứu Học sinh</p>
-        <p>Thông tin chỉ mang tính chất tham khảo. Vui lòng kiểm tra trực tiếp đề án tuyển sinh chính thức của từng cơ sở đào tạo.</p>
+        <p><strong>Hệ Thống Hỗ Trợ Học Tập &amp; Hướng Nghiệp</strong> • Nhóm Nghiên cứu Học sinh</p>
+        <p>Thông tin chỉ mang tính chất tham khảo.</p>
     </footer>
 
     <script>
-        // Khu vực nạp nguồn dữ liệu chính thức (bổ sung thông tin đề án/điểm chuẩn xác thực tại đây)
-        const OFFICIAL_ADMISSIONS_CONTEXT = `
-[NGUỒN DỮ LIỆU CHÍNH THỨC HIỆN CÓ]
-- Hiện chưa nạp sẵn bảng điểm chuẩn chi tiết từng ngành năm 2025 của Trường Đại học Khoa học – Đại học Huế vào bộ nhớ tĩnh của trang.
-- Quy tắc bắt buộc: Nếu người dùng hỏi điểm chuẩn cụ thể, chỉ tiêu, mã xét tuyển hoặc thông tin chưa có trong phần [NGUỒN DỮ LIỆU CHÍNH THỨC HIỆN CÓ] (và không được cung cấp kèm nguồn chính thức xác thực), phải trả lời rõ: "Chưa có thông tin chính thức trong dữ liệu hiện có của hệ thống" và hướng dẫn người dùng đối chiếu đề án tuyển sinh chính thức của Đại học Huế / cơ sở đào tạo.
+        // Nạp nguồn dữ liệu chính thức (đề án, điểm chuẩn, quy chế...) vào đây khi có
+        const OFFICIAL_SOURCES = `
+[DỮ LIỆU NGUỒN CHÍNH THỨC]
+Chưa nạp dữ liệu điểm chuẩn/đề án chi tiết vào nguồn tĩnh.
 `;
 
         const chatForm = document.getElementById('chat-form');
@@ -207,16 +171,16 @@
         const sendBtn = document.getElementById('send-btn');
         let isBusy = false;
 
-        function addMessage(role, htmlContent) {
+        function addMessage(role, html) {
             const div = document.createElement('div');
             div.className = `msg ${role}`;
-            div.innerHTML = htmlContent;
+            div.innerHTML = html;
             chatMessages.appendChild(div);
             chatMessages.scrollTop = chatMessages.scrollHeight;
             return div;
         }
 
-        function escapeText(str) {
+        function escapeHtml(str) {
             const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
             return str.replace(/[&<>"']/g, m => map[m]);
         }
@@ -226,23 +190,22 @@
             const q = chatInput.value.trim();
             if (!q || isBusy) return;
 
-            addMessage('user', escapeText(q));
+            addMessage('user', escapeHtml(q));
             chatInput.value = '';
             isBusy = true;
             sendBtn.disabled = true;
 
-            const loadingEl = addMessage('bot', '<em>Đang kiểm tra nguồn dữ liệu và phản hồi...</em>');
+            const loading = addMessage('bot', '<em>Đang xử lý...</em>');
 
-            const prompt = `Bạn là trợ lý tư vấn tuyển sinh đại học.
-TUYỆT ĐỐI TUÂN THỦ CÁC QUY TẮC SAU:
-1. Chỉ sử dụng thông tin có trong phần [NGUỒN DỮ LIỆU CHÍNH THỨC HIỆN CÓ] dưới đây. Không tự bịa, không đoán điểm chuẩn hay gán số liệu của trường/năm khác.
-2. Nếu không có dữ liệu xác thực cho câu hỏi của người dùng, hãy trả lời rõ: "Chưa có thông tin chính thức trong dữ liệu hiện có."
-3. Mọi câu trả lời đều phải có mục **Nguồn:** ghi rõ nguồn (hoặc ghi rõ thiếu dữ liệu từ nguồn chính thức nào).
-4. Cuối mỗi câu trả lời luôn kèm dòng: "*Lưu ý: Thông tin chỉ mang tính chất tham khảo.*"
+            const prompt = `Bạn là trợ lý tư vấn tuyển sinh.
+Quy tắc bắt buộc:
+1. Chỉ trả lời dựa trên [DỮ LIỆU NGUỒN CHÍNH THỨC] hoặc thông tin chính thức xác thực được cung cấp. Tuyệt đối không đoán hoặc dùng số liệu chung chung không có căn cứ.
+2. Nếu không có thông tin cho câu hỏi, trả lời rõ: "Chưa có thông tin".
+3. Luôn ghi **Nguồn:** ở cuối phần nội dung chính.
+4. Luôn kết thúc bằng dòng: "Thông tin chỉ mang tính chất tham khảo."
 
-${OFFICIAL_ADMISSIONS_CONTEXT}
-
-Câu hỏi của người dùng: ${q}`;
+${OFFICIAL_SOURCES}
+Câu hỏi: ${q}`;
 
             try {
                 const res = await fetch('/api/chat', {
@@ -251,18 +214,17 @@ Câu hỏi của người dùng: ${q}`;
                     body: JSON.stringify({ message: prompt, type: 'tuvan' })
                 });
                 const data = await res.json();
-                chatMessages.removeChild(loadingEl);
+                chatMessages.removeChild(loading);
 
                 if (!res.ok) {
-                    addMessage('bot', `Lỗi khi gọi dịch vụ: ${escapeText(data.error || 'Không xác định')}<br><em>Lưu ý: Thông tin chỉ mang tính chất tham khảo.</em>`);
+                    addMessage('bot', `Lỗi: ${escapeHtml(data.error || 'Không xác định')}<br>Thông tin chỉ mang tính chất tham khảo.`);
                 } else {
-                    const text = data.reply || 'Chưa có thông tin chính thức.';
-                    const rendered = DOMPurify.sanitize(marked.parse(text));
-                    addMessage('bot', rendered);
+                    const reply = data.reply || 'Chưa có thông tin.';
+                    addMessage('bot', DOMPurify.sanitize(marked.parse(reply)));
                 }
             } catch (err) {
-                chatMessages.removeChild(loadingEl);
-                addMessage('bot', `Không thể kết nối máy chủ: ${escapeText(err.message)}<br><em>Lưu ý: Thông tin chỉ mang tính chất tham khảo.</em>`);
+                chatMessages.removeChild(loading);
+                addMessage('bot', `Lỗi kết nối: ${escapeHtml(err.message)}<br>Thông tin chỉ mang tính chất tham khảo.`);
             } finally {
                 isBusy = false;
                 sendBtn.disabled = false;
