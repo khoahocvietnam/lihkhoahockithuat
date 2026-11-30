@@ -79,6 +79,7 @@
             border-radius: 14px;
             line-height: 1.55;
             font-size: 0.95em;
+            overflow-wrap: anywhere;
         }
         .bot {
             background: #fff;
@@ -93,6 +94,8 @@
         }
         .msg p { margin: 0 0 8px 0; }
         .msg p:last-child { margin-bottom: 0; }
+        .msg ul, .msg ol { margin: 0 0 8px 0; padding-left: 20px; }
+        .msg a { color: var(--primary); }
         .chat-form {
             display: flex;
             gap: 10px;
@@ -122,6 +125,10 @@
             font-weight: 600;
             cursor: pointer;
         }
+        .chat-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
         footer {
             background: #2c3e50;
             color: #ecf0f1;
@@ -143,11 +150,11 @@
         <div class="chat-card">
             <div class="chat-messages" id="chat-messages">
                 <div class="msg bot">
-                    Xin chào! Bạn cần hỏi thông tin tuyển sinh nào? (Không nhập họ tên).
+                    Xin chào! Bạn cần hỏi thông tin tuyển sinh nào? Mình sẽ tra cứu từ nguồn chính thức và ghi rõ nguồn. (Không nhập họ tên).
                 </div>
             </div>
             <form class="chat-form" id="chat-form">
-                <textarea id="chat-input" rows="2" placeholder="Nhập câu hỏi..."></textarea>
+                <textarea id="chat-input" rows="2" maxlength="1000" placeholder="Nhập câu hỏi..."></textarea>
                 <button type="submit" id="send-btn"><i class="fas fa-paper-plane"></i></button>
             </form>
         </div>
@@ -159,12 +166,6 @@
     </footer>
 
     <script>
-        // Nạp nguồn dữ liệu chính thức (đề án, điểm chuẩn, quy chế...) vào đây khi có
-        const OFFICIAL_SOURCES = `
-[DỮ LIỆU NGUỒN CHÍNH THỨC]
-Chưa nạp dữ liệu điểm chuẩn/đề án chi tiết vào nguồn tĩnh.
-`;
-
         const chatForm = document.getElementById('chat-form');
         const chatInput = document.getElementById('chat-input');
         const chatMessages = document.getElementById('chat-messages');
@@ -182,8 +183,16 @@ Chưa nạp dữ liệu điểm chuẩn/đề án chi tiết vào nguồn tĩnh.
 
         function escapeHtml(str) {
             const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-            return str.replace(/[&<>"']/g, m => map[m]);
+            return String(str).replace(/[&<>"']/g, m => map[m]);
         }
+
+        // Enter để gửi, Shift+Enter để xuống dòng
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                chatForm.requestSubmit();
+            }
+        });
 
         chatForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -195,25 +204,25 @@ Chưa nạp dữ liệu điểm chuẩn/đề án chi tiết vào nguồn tĩnh.
             isBusy = true;
             sendBtn.disabled = true;
 
-            const loading = addMessage('bot', '<em>Đang xử lý...</em>');
-
-            const prompt = `Bạn là trợ lý tư vấn tuyển sinh.
-Quy tắc bắt buộc:
-1. Chỉ trả lời dựa trên [DỮ LIỆU NGUỒN CHÍNH THỨC] hoặc thông tin chính thức xác thực được cung cấp. Tuyệt đối không đoán hoặc dùng số liệu chung chung không có căn cứ.
-2. Nếu không có thông tin cho câu hỏi, trả lời rõ: "Chưa có thông tin".
-3. Luôn ghi **Nguồn:** ở cuối phần nội dung chính.
-4. Luôn kết thúc bằng dòng: "Thông tin chỉ mang tính chất tham khảo."
-
-${OFFICIAL_SOURCES}
-Câu hỏi: ${q}`;
+            const loading = addMessage('bot', '<em>Đang tra cứu...</em>');
 
             try {
+                // Chỉ gửi câu hỏi thô; quy tắc trả lời nằm ở server (api/chat.js)
                 const res = await fetch('/api/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: prompt, type: 'tuvan' })
+                    body: JSON.stringify({ message: q, type: 'tuvan' })
                 });
-                const data = await res.json();
+
+                // Đọc dạng text trước để không vỡ khi server trả về không phải JSON
+                const text = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    data = { error: text.slice(0, 120) };
+                }
+
                 chatMessages.removeChild(loading);
 
                 if (!res.ok) {
@@ -223,7 +232,7 @@ Câu hỏi: ${q}`;
                     addMessage('bot', DOMPurify.sanitize(marked.parse(reply)));
                 }
             } catch (err) {
-                chatMessages.removeChild(loading);
+                if (loading.parentNode) chatMessages.removeChild(loading);
                 addMessage('bot', `Lỗi kết nối: ${escapeHtml(err.message)}<br>Thông tin chỉ mang tính chất tham khảo.`);
             } finally {
                 isBusy = false;
