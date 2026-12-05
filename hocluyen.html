@@ -112,7 +112,7 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="file-grid">
-                </div>
+            </div>
         </div>
 
         <div id="tab-taode" class="tab-content hidden flex-1 bg-white rounded-b-xl rounded-tr-xl shadow-sm border border-gray-200 flex flex-col lg:flex-row overflow-hidden h-[600px]">
@@ -202,7 +202,6 @@
             const userText = giasuInput.value.trim();
             if (!userText || isTutorThinking) return;
 
-            // Render User Message
             const userDiv = document.createElement('div');
             userDiv.className = 'flex items-start gap-3 flex-row-reverse';
             userDiv.innerHTML = `<div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 shrink-0 shadow-sm"><i class="fas fa-user"></i></div>
@@ -211,7 +210,6 @@
             giasuInput.value = '';
             giasuChat.scrollTop = giasuChat.scrollHeight;
 
-            // Render Loading
             const loadingDiv = document.createElement('div');
             loadingDiv.className = 'flex items-start gap-3';
             loadingDiv.innerHTML = `<div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center text-white shrink-0"><i class="fas fa-robot"></i></div>
@@ -223,10 +221,10 @@
 
             const systemPrompt = `[YÊU CẦU NGHIÊM NGẶT: Bạn là một Thầy/Cô giáo xuất sắc, đang giải đáp bài tập cho học sinh cấp 2/cấp 3.
             Nguyên tắc:
-            1. Giải thích chính xác, đi thẳng vào trọng tâm, phân tích từng bước rõ ràng.
-            2. Cung cấp ĐÁP ÁN CUỐI CÙNG được in đậm.
-            3. Tuyệt đối không bịa đặt. Nếu đề thiếu dữ kiện hoặc không thể giải, hãy giải thích lý do rõ ràng.
-            4. Trình bày bằng ngôn ngữ thân thiện, xưng "Thầy/Cô" và gọi "em".]
+1. Giải thích chính xác, đi thẳng vào trọng tâm, phân tích từng bước rõ ràng.
+2. Cung cấp ĐÁP ÁN CUỐI CÙNG được in đậm.
+3. Tuyệt đối không bịa đặt. Nếu đề thiếu dữ kiện hoặc không thể giải, hãy giải thích lý do rõ ràng.
+4. Trình bày bằng ngôn ngữ thân thiện, xưng "Thầy/Cô" và gọi "em".]
             
             Đề bài của học sinh: ${userText}`;
 
@@ -234,14 +232,12 @@
                 const response = await fetch('/api/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    // Thêm type: 'giasu' để định tuyến API Key
                     body: JSON.stringify({ message: systemPrompt, type: 'giasu' })
                 });
 
                 if (!response.ok) throw new Error("Lỗi kết nối API");
                 const data = await response.json();
                 
-                // Nối trực tiếp câu cảnh báo vào phản hồi của AI
                 const reply = (data.reply || data.text || "Xin lỗi, thầy cô không thể phản hồi lúc này.") + aiDisclaimerText;
 
                 giasuChat.removeChild(loadingDiv);
@@ -264,49 +260,50 @@
         });
 
         // ----------------------------------------------------
-        // TÍNH NĂNG 2: KHO ĐỀ THI TĨNH (ĐÃ ĐỒNG BỘ GITHUB)
+        // TÍNH NĂNG 2: KHO ĐỀ THI TĨNH (ĐỒNG BỘ THƯ MỤC /public)
         // ----------------------------------------------------
-        
         const staticFiles = [
-            { 
-                title: "Đề thi Toán vào 10", 
-                fileName: "detoan.pdf", 
-                path: "./tailieu/detoan.pdf", 
-                icon: "fa-file-pdf", 
-                color: "text-red-500", 
-                date: "Cập nhật mới nhất" 
+            {
+                title: "Đề thi Toán vào 10",
+                fileName: "de-tuyen-sinh-lop-10-mon-toan-chuyen-nam-2026-2027-so-gd-dt-gia-lai.pdf",
+                path: "/de-tuyen-sinh-lop-10-mon-toan-chuyen-nam-2026-2027-so-gd-dt-gia-lai.pdf",
+                icon: "fa-file-pdf",
+                color: "text-red-500",
+                date: "Cập nhật mới nhất"
             },
-            { 
-                title: "Đề thi Ngữ Văn vào 10", 
-                fileName: "devan.docx", 
-                path: "./tailieu/devan.docx", 
-                icon: "fa-file-word", 
-                color: "text-blue-500", 
-                date: "Cập nhật mới nhất" 
+            {
+                title: "Đề thi Ngữ Văn vào 10",
+                fileName: "de-van-vao-10.docx",
+                path: "/de-van-vao-10.docx",
+                icon: "fa-file-word",
+                color: "text-blue-500",
+                date: "Đang cập nhật file"
             },
-            { 
-                title: "Đề thi Tiếng Anh vào 10", 
-                fileName: "deanh.docx", 
-                path: "./tailieu/deanh.docx", 
-                icon: "fa-file-word", 
-                color: "text-blue-500", 
-                date: "Cập nhật mới nhất" 
+            {
+                title: "Đề thi Tiếng Anh vào 10",
+                fileName: "de-anh-vao-10.docx",
+                path: "/de-anh-vao-10.docx",
+                icon: "fa-file-word",
+                color: "text-blue-500",
+                date: "Đang cập nhật file"
             }
         ];
 
         function loadStaticFiles() {
             const fileGrid = document.getElementById('file-grid');
-            fileGrid.innerHTML = ''; 
-            
+            fileGrid.innerHTML = '';
+
             staticFiles.forEach(file => {
+                const safeHref = encodeURI(file.path);
+                const safeDownload = escapeHtml(file.fileName);
                 fileGrid.innerHTML += `
                     <div class="border border-gray-200 rounded-xl p-4 flex items-center gap-4 hover:shadow-md transition bg-gray-50 group">
                         <i class="fas ${file.icon} text-4xl ${file.color}"></i>
                         <div class="flex-1 min-w-0">
-                            <h4 class="font-semibold text-gray-800 truncate" title="${file.title}">${file.title}</h4>
-                            <p class="text-xs text-gray-500 mt-1">${file.date}</p>
+                            <h4 class="font-semibold text-gray-800 truncate" title="${escapeHtml(file.title)}">${escapeHtml(file.title)}</h4>
+                            <p class="text-xs text-gray-500 mt-1">${escapeHtml(file.date)}</p>
                         </div>
-                        <a href="${file.path}" download="${file.fileName}" target="_blank" title="Tải xuống" class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center hover:bg-green-600 hover:text-white transition cursor-pointer shadow-sm">
+                        <a href="${safeHref}" download="${safeDownload}" target="_blank" rel="noopener noreferrer" title="Tải xuống" class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center hover:bg-green-600 hover:text-white transition cursor-pointer shadow-sm">
                             <i class="fas fa-download"></i>
                         </a>
                     </div>
@@ -338,24 +335,22 @@
             const prompt = `[YÊU CẦU NGHIÊM NGẶT: Đóng vai Hội đồng ra đề thi tuyển sinh lớp 10.
             Nhiệm vụ: Tạo 01 đề thi thử vào lớp 10 môn ${subject}, độ khó: ${level} bám sát cấu trúc đề thi tuyển sinh hiện tại của các Sở GD&ĐT.
             Cấu trúc bài viết bắt buộc:
-            1. Phần đầu: Tiêu đề đề thi in đậm, ghi rõ thời gian làm bài (thường 120 phút đối với Toán/Văn và 60 phút đối với Anh).
-            2. Phần ĐỀ THI: Cấu trúc phải sát với đề thi tuyển sinh vào lớp 10 thực tế (Trắc nghiệm/Tự luận tùy đặc thù môn học). Đề bài cần sáng tạo, có tính phân loại học sinh, không copy y hệt trên mạng.
-            3. Dòng kẻ phân cách: "---"
-            4. Phần ĐÁP ÁN: Lời giải chi tiết, rõ ràng, giải thích cách làm và thang điểm tham khảo.
+1. Phần đầu: Tiêu đề đề thi in đậm, ghi rõ thời gian làm bài (thường 120 phút đối với Toán/Văn và 60 phút đối với Anh).
+2. Phần ĐỀ THI: Cấu trúc phải sát với đề thi tuyển sinh vào lớp 10 thực tế (Trắc nghiệm/Tự luận tùy đặc thù môn học). Đề bài cần sáng tạo, có tính phân loại học sinh, không copy y hệt trên mạng.
+3. Dòng kẻ phân cách: "---"
+4. Phần ĐÁP ÁN: Lời giải chi tiết, rõ ràng, giải thích cách làm và thang điểm tham khảo.
             Trình bày bằng Markdown sạch sẽ, sử dụng LaTeX ($ và $$) cho các công thức toán học/vật lý/hóa học.]`;
 
             try {
                 const response = await fetch('/api/chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    // Thêm type: 'taode' để định tuyến API Key
                     body: JSON.stringify({ message: prompt, type: 'taode' })
                 });
 
                 if (!response.ok) throw new Error("Lỗi API sinh đề");
                 const data = await response.json();
                 
-                // Nối trực tiếp câu cảnh báo vào dữ liệu trả ra
                 const replyData = (data.reply || "Không có dữ liệu") + aiDisclaimerText;
                 
                 const cleanHTML = DOMPurify.sanitize(marked.parse(replyData));
