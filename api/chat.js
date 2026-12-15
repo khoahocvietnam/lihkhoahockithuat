@@ -35,10 +35,13 @@ Nguyên tắc bắt buộc:
 
 const TUVAN_DISCLAIMER = "\n\n*Thông tin chỉ mang tính chất tham khảo.*";
 const DEFAULT_FALLBACK_MODELS = [
-  "gemini-2.5-flash-lite",
   "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
   "gemini-2.0-flash"
 ];
+
+// Cache danh sách model thực tế từ Google trong 10 phút trên mỗi instance
+let cachedDiscoveredModels = { at: 0, list: [] };
 
 function setCorsHeaders(res) {
   const allowedOrigin = process.env.ALLOWED_ORIGIN || "*";
@@ -46,6 +49,10 @@ function setCorsHeaders(res) {
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
   res.setHeader("Access-Control-Max-Age", "86400");
+}
+
+function normalizeModelName(name) {
+  return String(name || "").trim().replace(/^models\//i, "");
 }
 
 function uniqueNonEmpty(list) {
@@ -80,19 +87,21 @@ function getKeyPool(type) {
 }
 
 function getModelPool(type) {
-  if (type === "tuvan") {
-    return uniqueNonEmpty([
-      process.env.GEMINI_TUVAN_MODEL,
-      process.env.GEMINI_DEFAULT_MODEL,
-      "gemini-2.5-flash",
-      "gemini-2.5-flash-lite",
-      "gemini-2.0-flash"
-    ]);
-  }
-  return uniqueNonEmpty([
-    process.env.GEMINI_DEFAULT_MODEL,
-    ...DEFAULT_FALLBACK_MODELS
-  ]);
+  const raw =
+    type === "tuvan"
+      ? [
+          process.env.GEMINI_TUVAN_MODEL,
+          process.env.GEMINI_DEFAULT_MODEL,
+          "gemini-2.5-flash",
+          "gemini-2.5-flash-lite",
+          "gemini-2.0-flash"
+        ]
+      : [
+          process.env.GEMINI_DEFAULT_MODEL,
+          ...DEFAULT_FALLBACK_MODELS
+        ];
+
+  return uniqueNonEmpty(raw.map(normalizeModelName));
 }
 
 function sanitizeHistory(history) {
@@ -117,7 +126,7 @@ function mapFriendlyError(status, rawMessage = "") {
     return "Hệ thống AI đang tạm hết lượt miễn phí trong phút này (Rate Limit 429). Vui lòng đợi 30–60 giây rồi thử lại.";
   }
   if (status === 404 || lower.includes("not found")) {
-    return "Model AI cấu hình không khả dụng. Hệ thống đã thử chuyển model dự phòng nhưng không thành công.";
+    return "Model AI cấu hình không khả dụng trên tài khoản hiện tại. Vui lòng kiểm tra biến GEMINI_DEFAULT_MODEL / GEMINI_TUVAN_MODEL trên Vercel.";
   }
   if (status === 503 || status === 502 || lower.includes("overloaded") || lower.includes("unavailable")) {
     return "Máy chủ Google Gemini đang quá tải tạm thời. Vui lòng thử lại sau ít phút.";
@@ -130,6 +139,55 @@ function mapFriendlyError(status, rawMessage = "") {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function discoverAvailableModels(apiKey) {
+  if (!apiKey) return [];
+  const now = Date.now();
+  if (cachedDiscoveredModels.list.length && now - cachedDiscoveredModels.at < 10 * 60 * 1000) {
+    return cachedDiscoveredModels.list;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`,
+      { method: "GET", signal: controller.signal }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    const excludePattern = /(embedding|aqa|imagen|veo|tts|audio|robotics|computer-use|deep-research|learnlm)/i;
+
+    const candidates = (data.models || [])
+      .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+      .map((m) => normalizeModelName(m.name))
+      .filter((name) => /^gemini-/i.test(name) && !excludePattern.test(name));
+
+    // Ưu tiên các model flash nhanh, ổn định nhất
+    const scoreModel = (name) => {
+      let s = 0;
+      if (/flash/i.test(name)) s += 50;
+      if (/flash-lite/i.test(name)) s += 5;
+      if (/gemini-2\.5-flash$/i.test(name)) s += 30;
+      if (/gemini-2\.5-flash-lite$/i.test(name)) s += 25;
+      if (/gemini-3/i.test(name)) s += 20;
+      if (/gemini-2\.0-flash$/i.test(name)) s += 15;
+      if (/(preview|exp)/i.test(name)) s -= 10;
+      if (/-\d{3}$/.test(name)) s -= 5;
+      return s;
+    };
+
+    const sorted = uniqueNonEmpty(candidates.sort((a, b) => scoreModel(b) - scoreModel(a)));
+    if (sorted.length) {
+      cachedDiscoveredModels = { at: now, list: sorted };
+    }
+    return sorted;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function callGeminiOnce({ apiKey, model, body, timeoutMs }) {
@@ -184,6 +242,7 @@ export default async function handler(req, res) {
   // Health / diagnostic check (không lộ API key)
   if (req.method === "GET") {
     const keys = getKeyPool();
+    const discovered = keys.length ? await discoverAvailableModels(keys[0]) : [];
     return res.status(200).json({
       ok: keys.length > 0,
       status: keys.length > 0 ? "ready" : "missing_api_key",
@@ -194,7 +253,11 @@ export default async function handler(req, res) {
         tuvan: Boolean(process.env.GEMINI_KEY_TUVAN),
         holland: Boolean(process.env.GEMINI_KEY_HOLLAND)
       },
-      models: getModelPool("default")
+      configuredModels: {
+        default: getModelPool("default"),
+        tuvan: getModelPool("tuvan")
+      },
+      availableModels: discovered.slice(0, 8)
     });
   }
 
@@ -260,58 +323,96 @@ export default async function handler(req, res) {
       return body;
     };
 
-    const models = getModelPool(type);
+    const deadModels = new Set();
+    const deadKeys = new Set();
     let lastError = { status: 500, errorMessage: "Không thể gọi Gemini API" };
     let successData = null;
     let usedModel = null;
     let usedSearch = isTuvan;
 
-    // Tạo danh sách các tổ hợp thử (ưu tiên model chính + key chính -> dự phòng key -> dự phòng model)
-    const attempts = [];
-    for (const model of models) {
-      for (const apiKey of keyPool) {
-        attempts.push({ model, apiKey, enableSearch: isTuvan });
+    async function tryModelList(modelList, enableSearch) {
+      for (const model of modelList) {
+        if (deadModels.has(model)) continue;
+
+        for (const apiKey of keyPool) {
+          if (deadKeys.has(apiKey)) continue;
+
+          const remaining = MAX_BUDGET_MS - (Date.now() - startedAt);
+          if (remaining < 5000) return false;
+
+          const timeoutMs = Math.min(type === "taode" ? 28000 : 20000, remaining - 1000);
+          const result = await callGeminiOnce({
+            apiKey,
+            model,
+            body: buildBody(enableSearch),
+            timeoutMs
+          });
+
+          if (result.ok) {
+            successData = result.data;
+            usedModel = model;
+            usedSearch = enableSearch;
+            return true;
+          }
+
+          lastError = result;
+          console.error(`[api/chat] Thất bại (${model}, search=${enableSearch}, HTTP ${result.status}):`, result.errorMessage);
+
+          // 404 = Model không tồn tại -> bỏ qua model này ngay, không thử lại trên các key khác
+          if (result.status === 404) {
+            deadModels.add(model);
+            break;
+          }
+
+          // 401 / 403 = Key hỏng -> đánh dấu key hỏng, chuyển sang key khác
+          if (result.status === 401 || result.status === 403) {
+            deadKeys.add(apiKey);
+            continue;
+          }
+
+          // 400 khi bật google_search -> có thể model không hỗ trợ search tool -> chuyển model khác
+          if (result.status === 400 && enableSearch) {
+            break;
+          }
+
+          // 429 hoặc 503 -> nghỉ ngắn rồi thử key khác
+          if (result.status === 429 || result.status === 503) {
+            await sleep(300);
+            continue;
+          }
+
+          // Các lỗi khác -> thử model tiếp theo
+          break;
+        }
       }
-    }
-    // Nếu là tư vấn tuyển sinh và mọi lần có google_search đều lỗi, thử 1 lượt không dùng search tool
-    if (isTuvan) {
-      attempts.push({ model: models[0], apiKey: keyPool[0], enableSearch: false });
+      return false;
     }
 
-    const maxAttempts = Math.min(attempts.length, 5);
-    for (let i = 0; i < maxAttempts; i++) {
-      const elapsed = Date.now() - startedAt;
-      const remaining = MAX_BUDGET_MS - elapsed;
-      if (remaining < 5000) break;
+    // Bước 1: Thử danh sách model cấu hình
+    const initialModels = getModelPool(type);
+    await tryModelList(initialModels, isTuvan);
 
-      const { model, apiKey, enableSearch } = attempts[i];
-      const timeoutMs = Math.min(type === "taode" ? 30000 : 22000, remaining - 1000);
-
-      const result = await callGeminiOnce({
-        apiKey,
-        model,
-        body: buildBody(enableSearch),
-        timeoutMs
-      });
-
-      if (result.ok) {
-        successData = result.data;
-        usedModel = model;
-        usedSearch = enableSearch;
-        break;
-      }
-
-      lastError = result;
-      console.error(`[api/chat] Lần thử ${i + 1}/${maxAttempts} thất bại (${model}, HTTP ${result.status}):`, result.errorMessage);
-
-      // Nghỉ ngắn trước khi thử lại nếu gặp 429 hoặc 503
-      if ((result.status === 429 || result.status === 503) && i < maxAttempts - 1) {
-        await sleep(500);
+    // Bước 2: Nếu tất cả thất bại (thường do model cũ bị Google gỡ bỏ -> 404), tự động dò model khả dụng thực tế từ Google
+    if (!successData) {
+      const activeKey = keyPool.find((k) => !deadKeys.has(k));
+      if (activeKey && MAX_BUDGET_MS - (Date.now() - startedAt) > 8000) {
+        const discovered = await discoverAvailableModels(activeKey);
+        const freshModels = discovered.filter((m) => !deadModels.has(m)).slice(0, 4);
+        if (freshModels.length) {
+          await tryModelList(freshModels, isTuvan);
+        }
+        // Bước 3: Riêng tư vấn tuyển sinh, nếu bật google_search vẫn lỗi thì thử fallback không bật search
+        if (!successData && isTuvan) {
+          const fallbackNoSearch = uniqueNonEmpty([...freshModels, ...initialModels]).filter((m) => !deadModels.has(m)).slice(0, 2);
+          if (fallbackNoSearch.length) {
+            await tryModelList(fallbackNoSearch, false);
+          }
+        }
       }
     }
 
     if (!successData) {
-      const status = [400, 401, 403, 429, 502, 503, 504].includes(lastError.status)
+      const status = [400, 401, 403, 404, 429, 502, 503, 504].includes(lastError.status)
         ? lastError.status
         : 502;
       return res.status(status).json({
