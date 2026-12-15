@@ -1,7 +1,6 @@
 (function () {
-    // Nếu bạn chạy giao diện trên GitHub Pages và deploy backend trên Vercel,
-    // hãy điền URL Vercel của bạn vào dòng dưới (VD: 'https://ten-du-an.vercel.app')
-    const DEFAULT_API_BASE = '';
+    // Tự động trỏ về backend Vercel khi chạy trên GitHub Pages; khi chạy trên Vercel sẽ dùng cùng domain (/api/chat)
+    const DEFAULT_API_BASE = 'https://lihkhoahockithuat.vercel.app';
     const API_STORAGE_KEY = 'edupath_api_base';
 
     function normalizeBase(url) {
@@ -11,7 +10,8 @@
     function getApiBase() {
         const saved = normalizeBase(localStorage.getItem(API_STORAGE_KEY));
         if (saved) return saved;
-        return normalizeBase(DEFAULT_API_BASE);
+        if (isGitHubPages()) return normalizeBase(DEFAULT_API_BASE);
+        return '';
     }
 
     function getChatEndpoint() {
