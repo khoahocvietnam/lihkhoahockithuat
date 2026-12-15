@@ -3,428 +3,193 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Trung tâm hỗ trợ học tập toàn diện: Gia sư AI giải bài tập, kho đề thi vào lớp 10 và hệ thống AI tự động biên soạn đề ôn luyện.">
-    <title>Trung Tâm Hỗ Trợ Học Tập Toàn Diện</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f7696'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='32' font-family='Arial'%3E🎓%3C/text%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Hỗ trợ Học tập toàn diện</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="assets/styles.css">
+    
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <script src="assets/api.js"></script>
+    
     <script>
-        window.MathJax = {
-            tex: {
-                inlineMath: [['$', '$'], ['\\(', '\\)']],
-                displayMath: [['$$', '$$'], ['\\[', '\\]']]
-            },
-            svg: { fontCache: 'global' }
-        };
+        MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] } };
     </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#2193B0', secondary: '#6DD5ED', dark: '#2c3e50', light: '#ecf0f1' },
+                    fontFamily: { sans: ['Open Sans', 'sans-serif'], heading: ['Montserrat', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
     <style>
-        .tabs-bar {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 8px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 6px;
-            margin-bottom: 18px;
-            box-shadow: var(--shadow-sm);
-        }
-
-        .tab-btn {
-            font-family: inherit;
-            background: transparent;
-            border: none;
-            padding: 11px 12px;
-            border-radius: var(--radius-sm);
-            color: var(--text-muted);
-            font-weight: 600;
-            font-size: 0.92rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-
-        .tab-btn:hover {
-            color: var(--primary);
-            background: var(--surface-subtle);
-        }
-
-        .tab-btn.active {
-            background: var(--gradient-primary);
-            color: #fff;
-            box-shadow: 0 3px 10px rgba(15, 118, 150, 0.22);
-        }
-
-        .tab-panel {
-            display: none;
-        }
-
-        .tab-panel.active {
-            display: block;
-        }
-
-        /* Kho đề thi */
-        .repo-header {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 18px;
-        }
-
-        .repo-filters {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            flex: 1;
-            justify-content: flex-end;
-        }
-
-        .repo-filters input,
-        .repo-filters select {
-            padding: 8px 12px;
-        }
-
-        .file-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 14px;
-        }
-
-        .file-card {
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            padding: 16px;
-            background: var(--surface-subtle);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .file-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-            background: #fff;
-        }
-
-        .file-icon {
-            width: 46px;
-            height: 46px;
-            border-radius: 10px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.45rem;
-            flex-shrink: 0;
-        }
-
-        .file-icon.pdf { background: #fee2e2; color: #dc2626; }
-        .file-icon.docx { background: #dbeafe; color: #2563eb; }
-
-        .file-meta {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .file-meta h4 {
-            font-size: 0.95rem;
-            margin: 0 0 4px 0;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .file-meta p {
-            margin: 0;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-        }
-
-        /* AI Tạo đề */
-        .exam-layout {
-            display: grid;
-            grid-template-columns: 320px minmax(0, 1fr);
-            gap: 20px;
-            align-items: start;
-        }
-
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-group label {
-            display: block;
-            font-size: 0.88rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        .form-group select,
-        .form-group input {
-            width: 100%;
-            padding: 10px 12px;
-        }
-
-        .exam-output-card {
-            min-height: 460px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .exam-output-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            flex-wrap: wrap;
-            padding-bottom: 12px;
-            margin-bottom: 14px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .exam-placeholder {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: var(--text-muted);
-            padding: 40px 16px;
-        }
-
-        .exam-placeholder i {
-            font-size: 3.2rem;
-            margin-bottom: 14px;
-            opacity: 0.4;
-        }
-
-        @media (max-width: 860px) {
-            .exam-layout {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .tabs-bar {
-                grid-template-columns: 1fr;
-            }
+        body { background-color: #f8fafc; }
+        .tab-btn.active { border-bottom: 3px solid #2193B0; color: #2193B0; font-weight: 600; }
+        .markdown p { margin-bottom: 0.75rem; line-height: 1.6; }
+        .markdown ul { list-style-type: disc; margin-bottom: 1rem; padding-left: 1.5rem; }
+        .markdown ol { list-style-type: decimal; margin-bottom: 1rem; padding-left: 1.5rem; }
+        .markdown h3, .markdown h4 { font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.5rem; color: #1e293b; }
+        .markdown code { background: #e2e8f0; padding: 0.2rem 0.4rem; border-radius: 0.25rem; font-family: monospace; }
+        .markdown pre { background: #1e293b; color: white; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem; }
+        .markdown table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+        .markdown th, .markdown td { border: 1px solid #cbd5e1; padding: 0.5rem; }
+        .hide-scrollbar::-webkit-scrollbar { width: 6px; }
+        .hide-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .hide-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .loading-dots::after { content: '.'; animation: dots 1.5s steps(5, end) infinite; }
+        @keyframes dots { 0%, 20% { color: transparent; text-shadow: .25em 0 0 transparent, .5em 0 0 transparent; } 40% { color: #2193B0; text-shadow: .25em 0 0 transparent, .5em 0 0 transparent; } 60% { text-shadow: .25em 0 0 #2193B0, .5em 0 0 transparent; } 80%, 100% { text-shadow: .25em 0 0 #2193B0, .5em 0 0 #2193B0; } }
+        
+        .ai-disclaimer {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px dashed #cbd5e1;
+            color: #64748b;
+            font-size: 0.875rem;
+            font-style: italic;
         }
     </style>
 </head>
-<body>
-    <header class="site-header">
-        <div class="header-inner">
-            <a href="index.html" class="brand">
-                <span class="brand-icon"><i class="fas fa-graduation-cap"></i></span>
-                <span>Hướng Nghiệp 2018</span>
+<body class="text-dark flex flex-col min-h-screen">
+
+    <header class="bg-white shadow-sm border-b border-gray-200 py-4 px-6 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <a href="index.html" class="text-gray-500 hover:text-primary transition flex items-center gap-2 font-semibold whitespace-nowrap">
+                <i class="fas fa-arrow-left"></i> Trang chủ
             </a>
-
-            <nav class="nav-links" id="nav-links" aria-label="Điều hướng chính">
-                <a href="index.html">Trang chủ</a>
-                <a href="tuvantohop.html">Tổ hợp lớp 10</a>
-                <a href="holland_ai.html">Holland AI</a>
-                <a href="hotrohoctap.html">Tư vấn ĐH</a>
-                <a href="hocluyen.html" class="active">Hỗ trợ học tập</a>
-            </nav>
-
-            <div class="nav-actions">
-                <button type="button" class="icon-btn" id="btn-api-settings" title="Cấu hình máy chủ AI (Vercel)" aria-label="Cấu hình máy chủ AI">
-                    <i class="fas fa-cog"></i>
-                </button>
-                <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-label="Mở menu" aria-expanded="false">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
+            <h1 class="font-heading font-bold text-xl text-transparent bg-clip-text bg-gradient-to-r from-[#6DD5ED] to-[#2193B0]">
+                Trung Tâm Hỗ Trợ Học Tập
+            </h1>
         </div>
     </header>
 
-    <section class="page-banner">
-        <div class="page-banner-inner">
-            <div>
-                <h1><i class="fas fa-book-reader"></i> Trung Tâm Hỗ Trợ Học Tập</h1>
-                <p>Gia sư AI giải bài tập chi tiết, kho đề thi tham khảo và công cụ AI tạo đề thi thử vào lớp 10.</p>
+    <main class="flex-1 max-w-6xl mx-auto w-full p-4 md:p-6 flex flex-col">
+        
+        <div class="flex overflow-x-auto border-b border-gray-200 mb-6 bg-white rounded-t-xl px-4 pt-2 shadow-sm">
+            <button onclick="switchTab('giasu')" id="btn-giasu" class="tab-btn active px-6 py-3 text-gray-600 hover:text-primary transition whitespace-nowrap">
+                <i class="fas fa-chalkboard-teacher mr-2"></i> Gia Sư AI
+            </button>
+            <button onclick="switchTab('khode')" id="btn-khode" class="tab-btn px-6 py-3 text-gray-600 hover:text-primary transition whitespace-nowrap">
+                <i class="fas fa-folder-open mr-2"></i> Kho Đề Thi
+            </button>
+            <button onclick="switchTab('taode')" id="btn-taode" class="tab-btn px-6 py-3 text-gray-600 hover:text-primary transition whitespace-nowrap">
+                <i class="fas fa-magic mr-2"></i> AI Tạo Đề Thi Vào 10
+            </button>
+        </div>
+
+        <div id="tab-giasu" class="tab-content flex-1 bg-white rounded-b-xl rounded-tr-xl shadow-sm border border-gray-200 flex flex-col h-[600px]">
+            <div id="giasu-chat" class="flex-1 overflow-y-auto p-6 space-y-4 hide-scrollbar bg-slate-50">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center text-white shrink-0 shadow-md">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="bg-white border border-gray-200 p-4 rounded-2xl rounded-tl-none shadow-sm max-w-[85%]">
+                        <p class="text-gray-800">Xin chào! Thầy/cô là Gia sư AI. Hãy gửi bài tập em đang gặp khó khăn (Toán, Lý, Hóa, Văn, Anh...), thầy/cô sẽ hướng dẫn giải chi tiết từng bước cho em nhé!</p>
+                    </div>
+                </div>
             </div>
-        </div>
-    </section>
-
-    <main class="page-container">
-        <div class="tabs-bar no-print" role="tablist">
-            <button type="button" class="tab-btn active" id="btn-giasu" role="tab" aria-selected="true" onclick="switchTab('giasu')">
-                <i class="fas fa-chalkboard-teacher"></i> Gia Sư AI
-            </button>
-            <button type="button" class="tab-btn" id="btn-khode" role="tab" aria-selected="false" onclick="switchTab('khode')">
-                <i class="fas fa-folder-open"></i> Kho Đề Thi
-            </button>
-            <button type="button" class="tab-btn" id="btn-taode" role="tab" aria-selected="false" onclick="switchTab('taode')">
-                <i class="fas fa-magic"></i> AI Tạo Đề Vào 10
-            </button>
-        </div>
-
-        <!-- TAB 1: GIA SƯ AI -->
-        <section id="tab-giasu" class="tab-panel active">
-            <div class="chat-shell">
-                <div class="chat-toolbar">
-                    <div style="font-size: 0.88rem; color: var(--text-muted); display: flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-square-root-alt" style="color: var(--primary);"></i>
-                        Hỗ trợ Toán, Lý, Hóa, Ngữ Văn, Tiếng Anh (hiển thị công thức LaTeX)
-                    </div>
-                    <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-giasu">
-                        <i class="fas fa-broom"></i> Xóa hội thoại
-                    </button>
-                </div>
-
-                <div class="chat-messages" id="giasu-chat">
-                    <div class="msg-row bot">
-                        <div class="msg-avatar"><i class="fas fa-robot"></i></div>
-                        <div class="msg-bubble markdown-body">
-                            Xin chào! Thầy/Cô là <strong>Gia sư AI</strong>. Hãy gửi bài tập em đang gặp khó khăn (Toán, Lý, Hóa, Văn, Anh...), thầy/cô sẽ hướng dẫn giải chi tiết từng bước nhé!
-                        </div>
-                    </div>
-                </div>
-
-                <div class="quick-prompts">
-                    <button type="button" class="prompt-chip giasu-chip" data-prompt="Giải phương trình bậc hai: 2x^2 - 5x + 2 = 0 và giải thích từng bước.">Giải phương trình bậc 2</button>
-                    <button type="button" class="prompt-chip giasu-chip" data-prompt="Phân biệt thì Hiện tại hoàn thành (Present Perfect) và Quá khứ đơn (Past Simple) kèm ví dụ.">Phân biệt Present Perfect &amp; Past Simple</button>
-                    <button type="button" class="prompt-chip giasu-chip" data-prompt="Hướng dẫn lập dàn ý bài nghị luận xã hội về tinh thần tự học cho học sinh lớp 9.">Dàn ý nghị luận về tự học</button>
-                </div>
-
-                <form class="chat-form" id="giasu-form">
-                    <textarea id="giasu-input" rows="2" maxlength="3000" placeholder="Nhập đề bài hoặc câu hỏi cần giải (Enter để gửi)..." aria-label="Nhập bài tập cần giải"></textarea>
-                    <button type="submit" class="btn btn-primary" id="giasu-send-btn" aria-label="Gửi bài tập">
-                        <i class="fas fa-paper-plane"></i>
+            
+            <div class="p-4 border-t border-gray-200 bg-white">
+                <form id="giasu-form" class="flex gap-2">
+                    <textarea id="giasu-input" rows="2" class="flex-1 resize-none border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary shadow-inner" placeholder="Nhập bài tập cần giải vào đây..."></textarea>
+                    <button type="submit" id="giasu-send-btn" aria-label="Gửi bài tập" class="bg-primary hover:bg-blue-600 text-white px-6 rounded-lg transition shadow-md flex items-center justify-center disabled:opacity-50">
+                        <i class="fas fa-paper-plane text-xl"></i>
                     </button>
                 </form>
             </div>
-        </section>
+        </div>
 
-        <!-- TAB 2: KHO ĐỀ THI -->
-        <section id="tab-khode" class="tab-panel">
-            <div class="card">
-                <div class="repo-header">
+        <div id="tab-khode" class="tab-content hidden flex-1 bg-white rounded-b-xl rounded-tr-xl shadow-sm border border-gray-200 p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-heading font-bold text-gray-800">Kho Đề Thi Tham Khảo</h2>
+                <div class="text-sm text-gray-500 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+                    <i class="fas fa-check-circle text-blue-500 mr-1"></i> Tài liệu chính thức từ Admin
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="file-grid">
+            </div>
+        </div>
+
+        <div id="tab-taode" class="tab-content hidden flex-1 bg-white rounded-b-xl rounded-tr-xl shadow-sm border border-gray-200 flex flex-col lg:flex-row overflow-hidden min-h-[600px] lg:h-[600px]">
+            <div class="w-full lg:w-1/3 bg-gray-50 border-b lg:border-b-0 lg:border-r border-gray-200 p-6 flex flex-col">
+                <h2 class="text-xl font-heading font-bold text-gray-800 mb-6">Tùy chỉnh Đề thi vào 10</h2>
+                
+                <div class="space-y-4 flex-1">
                     <div>
-                        <h2 class="card-title" style="margin-bottom: 4px;"><i class="fas fa-folder-open" style="color: var(--primary);"></i> Kho Đề Thi Tham Khảo</h2>
-                        <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">Tài liệu ôn thi tuyển sinh vào lớp 10 do nhóm dự án tổng hợp</p>
-                    </div>
-                    <div class="repo-filters">
-                        <input type="search" id="file-search" placeholder="Tìm theo tên đề thi..." aria-label="Tìm kiếm đề thi" />
-                        <select id="file-subject" aria-label="Lọc theo môn học">
-                            <option value="">Tất cả môn</option>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Môn học</label>
+                        <select id="gen-subject" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-primary outline-none">
                             <option value="Toán">Toán</option>
+                            <option value="Ngữ Văn">Ngữ Văn</option>
                             <option value="Tiếng Anh">Tiếng Anh</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Mức độ</label>
+                        <select id="gen-level" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-primary outline-none">
+                            <option value="Cơ bản">Cơ bản (7 điểm)</option>
+                            <option value="Vận dụng">Vận dụng (8-9 điểm)</option>
+                            <option value="Nâng cao">Nâng cao (10 điểm)</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="file-grid" id="file-grid"></div>
+                <button id="btn-generate" class="w-full bg-gradient-to-r from-primary to-secondary text-white font-bold py-3 rounded-lg shadow-md hover:opacity-90 transition flex items-center justify-center gap-2 mt-4">
+                    <i class="fas fa-cogs"></i> AI Bắt Đầu Tạo Đề
+                </button>
             </div>
-        </section>
 
-        <!-- TAB 3: AI TẠO ĐỀ -->
-        <section id="tab-taode" class="tab-panel">
-            <div class="exam-layout">
-                <div class="card no-print">
-                    <h2 class="card-title"><i class="fas fa-sliders-h" style="color: var(--primary);"></i> Tùy Chỉnh Đề Thi Vào 10</h2>
-
-                    <div class="form-group">
-                        <label for="gen-subject">Môn học</label>
-                        <select id="gen-subject">
-                            <option value="Toán">Toán (120 phút)</option>
-                            <option value="Ngữ Văn">Ngữ Văn (120 phút)</option>
-                            <option value="Tiếng Anh">Tiếng Anh (60 phút)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="gen-level">Mức độ đề</label>
-                        <select id="gen-level">
-                            <option value="Cơ bản">Cơ bản (mục tiêu 6–7 điểm)</option>
-                            <option value="Vận dụng" selected>Vận dụng (mục tiêu 8–9 điểm)</option>
-                            <option value="Nâng cao">Nâng cao / Chuyên (9–10 điểm)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="gen-topic">Chuyên đề trọng tâm (tùy chọn)</label>
-                        <input type="text" id="gen-topic" maxlength="120" placeholder="VD: Hệ phương trình, hình học đường tròn..." />
-                    </div>
-
-                    <button type="button" id="btn-generate" class="btn btn-primary" style="width: 100%;">
-                        <i class="fas fa-magic"></i> AI Bắt Đầu Tạo Đề
-                    </button>
-                </div>
-
-                <div class="card exam-output-card">
-                    <div class="exam-output-header no-print">
-                        <h2 class="card-title" style="margin: 0;"><i class="fas fa-file-alt" style="color: var(--primary);"></i> Đề Thi &amp; Đáp Án Tham Khảo</h2>
-                        <div style="display: flex; gap: 8px;">
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-exam" disabled>
-                                <i class="fas fa-copy"></i> Sao chép
-                            </button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-print-exam" disabled>
-                                <i class="fas fa-print"></i> In / Lưu PDF
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="gen-result" class="markdown-body">
-                        <div class="exam-placeholder">
-                            <i class="fas fa-file-signature"></i>
-                            <p>Chọn môn học, mức độ ở bên cạnh rồi bấm <strong>"AI Bắt Đầu Tạo Đề"</strong> để hệ thống biên soạn đề thi thử kèm đáp án chi tiết.</p>
-                        </div>
+            <div class="w-full lg:w-2/3 p-6 flex flex-col bg-white overflow-hidden">
+                <div id="gen-result" class="flex-1 overflow-y-auto hide-scrollbar markdown">
+                    <div class="flex flex-col items-center justify-center h-full text-gray-400">
+                        <i class="fas fa-file-signature text-6xl mb-4 opacity-50"></i>
+                        <p>Chọn cấu hình và bấm "Tạo Đề" để AI bắt đầu biên soạn.</p>
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
+
     </main>
 
-    <footer class="site-footer">
-        <div class="footer-inner">
-            <div class="footer-links">
-                <a href="index.html">Trang chủ</a>
-                <a href="tuvantohop.html">Tư vấn tổ hợp lớp 10</a>
-                <a href="holland_ai.html">Trắc nghiệm Holland</a>
-                <a href="hotrohoctap.html">Tư vấn Đại học</a>
-            </div>
-            <p><strong>Hệ Thống Hỗ Trợ Học Tập &amp; Hướng Nghiệp Thông Minh</strong> • Nhóm Nghiên cứu Học sinh</p>
-            <p>Nội dung do AI tạo ra chỉ mang tính tham khảo; vui lòng đối chiếu với SGK và thầy cô giáo.</p>
-        </div>
-    </footer>
-
-    <script src="assets/app.js"></script>
     <script>
+        // ----------------------------------------------------
+        // LOGIC CHUYỂN TAB
+        // ----------------------------------------------------
         function switchTab(tabId) {
-            document.querySelectorAll('.tab-panel').forEach((el) => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach((el) => {
-                el.classList.remove('active');
-                el.setAttribute('aria-selected', 'false');
-            });
-            document.getElementById(`tab-${tabId}`).classList.add('active');
-            const btn = document.getElementById(`btn-${tabId}`);
-            btn.classList.add('active');
-            btn.setAttribute('aria-selected', 'true');
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            document.getElementById(`btn-${tabId}`).classList.add('active');
+        }
+
+        // ----------------------------------------------------
+        // TIỆN ÍCH
+        // ----------------------------------------------------
+        marked.setOptions({ breaks: true });
+        
+        function escapeHtml(text) {
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return text.replace(/[&<>"']/g, m => map[m]);
         }
 
         function renderMath(element) {
-            if (window.MathJax && typeof MathJax.typesetPromise === 'function') {
-                MathJax.typesetPromise([element]).catch((err) => console.error('MathJax error:', err));
+            if (window.MathJax) {
+                MathJax.typesetPromise([element]).catch(err => console.error(err));
             }
         }
 
-        const AI_DISCLAIMER = '<div class="ai-disclaimer"><i class="fas fa-info-circle"></i> Nội dung do AI tạo ra chỉ mang tính tham khảo, vui lòng đối chiếu với SGK hoặc thầy cô giáo.</div>';
+        const aiDisclaimerText = "\n\n<div class='ai-disclaimer'><i class='fas fa-info-circle mr-1'></i> Nội dung do AI tạo ra chỉ mang tính tham khảo, vui lòng đối chiếu với SGK hoặc thầy cô giáo.</div>";
 
-        // ==================== TAB 1: GIA SƯ AI ====================
+        // ----------------------------------------------------
+        // TÍNH NĂNG 1: GIA SƯ AI
+        // ----------------------------------------------------
         const giasuForm = document.getElementById('giasu-form');
         const giasuInput = document.getElementById('giasu-input');
         const giasuChat = document.getElementById('giasu-chat');
@@ -432,207 +197,150 @@
         let isTutorThinking = false;
         let tutorHistory = [];
 
-        function appendTutorMsg(role, contentHtml, rawText = '', isError = false) {
-            const row = document.createElement('div');
-            row.className = `msg-row ${role}${isError ? ' error' : ''}`;
-            const avatarIcon = role === 'user' ? 'fa-user' : (isError ? 'fa-exclamation-triangle' : 'fa-robot');
-            row.innerHTML = `
-                <div class="msg-avatar"><i class="fas ${avatarIcon}"></i></div>
-                <div class="msg-bubble ${role === 'bot' ? 'markdown-body' : ''}">${contentHtml}</div>
-            `;
-            if (role === 'bot' && rawText && !isError) {
-                const actions = document.createElement('div');
-                actions.className = 'msg-actions';
-                const copyBtn = document.createElement('button');
-                copyBtn.type = 'button';
-                copyBtn.className = 'msg-copy-btn';
-                copyBtn.innerHTML = '<i class="fas fa-copy"></i> Sao chép';
-                copyBtn.addEventListener('click', () => EduApp.copyText(rawText, copyBtn));
-                actions.appendChild(copyBtn);
-                row.querySelector('.msg-bubble').appendChild(actions);
-            }
-            giasuChat.appendChild(row);
-            giasuChat.scrollTop = giasuChat.scrollHeight;
-            return row;
-        }
+        giasuInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); giasuForm.dispatchEvent(new Event('submit')); }
+        });
 
-        async function sendTutorMessage(text) {
-            const q = String(text || '').trim();
-            if (!q || isTutorThinking) return;
+        giasuForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userText = giasuInput.value.trim();
+            if (!userText || isTutorThinking) return;
 
-            appendTutorMsg('user', EduApp.escapeHtml(q));
+            const userDiv = document.createElement('div');
+            userDiv.className = 'flex items-start gap-3 flex-row-reverse';
+            userDiv.innerHTML = `<div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 shrink-0 shadow-sm"><i class="fas fa-user"></i></div>
+                                 <div class="bg-primary text-white p-4 rounded-2xl rounded-tr-none shadow-sm max-w-[85%] whitespace-pre-wrap">${escapeHtml(userText)}</div>`;
+            giasuChat.appendChild(userDiv);
             giasuInput.value = '';
-            isTutorThinking = true;
-            giasuSendBtn.disabled = true;
+            giasuChat.scrollTop = giasuChat.scrollHeight;
 
-            const loadingRow = appendTutorMsg('bot', '<div class="typing-dots"><span></span><span></span><span></span></div> <span style="font-size:0.85rem;color:var(--text-muted);margin-left:6px;">Thầy/Cô đang giải bài...</span>');
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'flex items-start gap-3';
+            loadingDiv.innerHTML = `<div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center text-white shrink-0"><i class="fas fa-robot"></i></div>
+                                    <div class="bg-white border border-gray-200 p-4 rounded-2xl rounded-tl-none font-bold text-gray-500 loading-dots">Đang giải</div>`;
+            giasuChat.appendChild(loadingDiv);
+            giasuChat.scrollTop = giasuChat.scrollHeight;
+
+            isTutorThinking = true;
+            if (giasuSendBtn) giasuSendBtn.disabled = true;
 
             try {
-                const data = await EduApp.callChatAPI({
-                    message: q,
+                const data = await EduAPI.callChatAPI({
+                    message: userText,
                     type: 'giasu',
                     history: tutorHistory
                 });
+                
+                const reply = (data.reply || data.text || "Xin lỗi, thầy cô không thể phản hồi lúc này.") + aiDisclaimerText;
 
-                loadingRow.remove();
-                const reply = data.reply || 'Xin lỗi, thầy/cô không thể phản hồi lúc này.';
-                const botRow = appendTutorMsg('bot', EduApp.renderMarkdown(reply) + AI_DISCLAIMER, reply);
-                renderMath(botRow);
+                giasuChat.removeChild(loadingDiv);
 
-                tutorHistory.push({ role: 'user', text: q });
-                tutorHistory.push({ role: 'model', text: reply });
+                const botDiv = document.createElement('div');
+                botDiv.className = 'flex items-start gap-3';
+                const cleanHTML = DOMPurify.sanitize(marked.parse(reply));
+                botDiv.innerHTML = `<div class="w-10 h-10 rounded-full bg-gradient-to-r from-primary to-secondary flex items-center justify-center text-white shrink-0 shadow-md"><i class="fas fa-robot"></i></div>
+                                    <div class="bg-white border border-gray-200 p-4 rounded-2xl rounded-tl-none shadow-sm max-w-[90%] markdown w-full">${cleanHTML}</div>`;
+                giasuChat.appendChild(botDiv);
+                renderMath(botDiv);
+                giasuChat.scrollTop = giasuChat.scrollHeight;
+
+                tutorHistory.push({ role: 'user', text: userText });
+                tutorHistory.push({ role: 'model', text: data.reply || data.text || '' });
                 if (tutorHistory.length > 8) tutorHistory = tutorHistory.slice(-8);
+
             } catch (err) {
-                loadingRow.remove();
-                const extraBtn = err.isStaticHostError
-                    ? `<div style="margin-top:8px;"><button type="button" class="btn btn-secondary btn-sm" onclick="EduApp.openApiSettingsModal()"><i class="fas fa-cog"></i> Cấu hình URL Vercel</button></div>`
-                    : '';
-                appendTutorMsg('bot', `<strong>Lỗi:</strong> ${EduApp.escapeHtml(err.message)}${extraBtn}`, '', true);
+                if (loadingDiv.parentNode) giasuChat.removeChild(loadingDiv);
+                const errDiv = document.createElement('div');
+                errDiv.className = 'flex items-start gap-3';
+                errDiv.innerHTML = `<div class="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center text-white shrink-0"><i class="fas fa-exclamation-triangle"></i></div>
+                                    <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-2xl rounded-tl-none shadow-sm max-w-[85%]">Lỗi: ${escapeHtml(err.message)}</div>`;
+                giasuChat.appendChild(errDiv);
+                giasuChat.scrollTop = giasuChat.scrollHeight;
             } finally {
                 isTutorThinking = false;
-                giasuSendBtn.disabled = false;
-                giasuInput.focus();
-            }
-        }
-
-        giasuInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                giasuForm.requestSubmit();
+                if (giasuSendBtn) giasuSendBtn.disabled = false;
             }
         });
 
-        giasuForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            sendTutorMessage(giasuInput.value);
-        });
-
-        document.querySelectorAll('.giasu-chip').forEach((chip) => {
-            chip.addEventListener('click', () => sendTutorMessage(chip.dataset.prompt));
-        });
-
-        document.getElementById('btn-clear-giasu').addEventListener('click', () => {
-            tutorHistory = [];
-            giasuChat.innerHTML = `
-                <div class="msg-row bot">
-                    <div class="msg-avatar"><i class="fas fa-robot"></i></div>
-                    <div class="msg-bubble markdown-body">Đã làm mới khung chat. Em hãy gửi bài tập tiếp theo nhé!</div>
-                </div>
-            `;
-        });
-
-        // ==================== TAB 2: KHO ĐỀ THI ====================
+        // ----------------------------------------------------
+        // TÍNH NĂNG 2: KHO ĐỀ THI TĨNH (ĐỒNG BỘ THƯ MỤC /public)
+        // ----------------------------------------------------
         const staticFiles = [
             {
-                title: 'Đề tuyển sinh lớp 10 môn Toán chuyên (Sở GD&ĐT Gia Lai)',
-                subject: 'Toán',
-                fileName: 'de-tuyen-sinh-lop-10-mon-toan-chuyen-nam-2026-2027-so-gd-dt-gia-lai.pdf',
-                path: 'public/de-tuyen-sinh-lop-10-mon-toan-chuyen-nam-2026-2027-so-gd-dt-gia-lai.pdf',
-                ext: 'pdf',
-                icon: 'fa-file-pdf',
-                meta: 'Toán • PDF • Cập nhật mới nhất'
+                title: "Đề thi Toán vào 10",
+                fileName: "de-tuyen-sinh-lop-10-mon-toan-chuyen-nam-2026-2027-so-gd-dt-gia-lai.pdf",
+                path: "public/de-tuyen-sinh-lop-10-mon-toan-chuyen-nam-2026-2027-so-gd-dt-gia-lai.pdf",
+                icon: "fa-file-pdf",
+                color: "text-red-500",
+                date: "Cập nhật mới nhất"
             },
-            {
-                title: 'Đề ôn tập Tiếng Anh vào lớp 10',
-                subject: 'Tiếng Anh',
-                fileName: 'deanh.docx',
-                path: 'tailieu/deanh.docx',
-                ext: 'docx',
-                icon: 'fa-file-word',
-                meta: 'Tiếng Anh • DOCX • Tài liệu tham khảo'
-            }
         ];
 
-        function renderStaticFiles() {
-            const keyword = document.getElementById('file-search').value.trim().toLowerCase();
-            const subject = document.getElementById('file-subject').value;
+        function loadStaticFiles() {
             const fileGrid = document.getElementById('file-grid');
+            fileGrid.innerHTML = '';
 
-            const filtered = staticFiles.filter((f) => {
-                const matchSubject = !subject || f.subject === subject;
-                const matchKey = !keyword || f.title.toLowerCase().includes(keyword) || f.subject.toLowerCase().includes(keyword);
-                return matchSubject && matchKey;
+            staticFiles.forEach(file => {
+                const safeHref = encodeURI(file.path);
+                const safeDownload = escapeHtml(file.fileName);
+                fileGrid.innerHTML += `
+                    <div class="border border-gray-200 rounded-xl p-4 flex items-center gap-4 hover:shadow-md transition bg-gray-50 group">
+                        <i class="fas ${file.icon} text-4xl ${file.color}"></i>
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-semibold text-gray-800 truncate" title="${escapeHtml(file.title)}">${escapeHtml(file.title)}</h4>
+                            <p class="text-xs text-gray-500 mt-1">${escapeHtml(file.date)}</p>
+                        </div>
+                        <a href="${safeHref}" download="${safeDownload}" target="_blank" rel="noopener noreferrer" title="Tải xuống" class="w-10 h-10 rounded-full bg-green-100 text-green-600 flex items-center justify-center hover:bg-green-600 hover:text-white transition cursor-pointer shadow-sm">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </div>
+                `;
             });
-
-            if (!filtered.length) {
-                fileGrid.innerHTML = '<p style="color: var(--text-muted); grid-column: 1 / -1; text-align: center; padding: 24px 0;">Không tìm thấy đề thi phù hợp với bộ lọc.</p>';
-                return;
-            }
-
-            fileGrid.innerHTML = filtered.map((file) => `
-                <div class="file-card">
-                    <div class="file-icon ${file.ext}">
-                        <i class="fas ${file.icon}"></i>
-                    </div>
-                    <div class="file-meta">
-                        <h4 title="${EduApp.escapeHtml(file.title)}">${EduApp.escapeHtml(file.title)}</h4>
-                        <p>${EduApp.escapeHtml(file.meta)}</p>
-                    </div>
-                    <a href="${encodeURI(file.path)}" download="${EduApp.escapeHtml(file.fileName)}" class="btn btn-success btn-sm" title="Tải xuống" aria-label="Tải xuống ${EduApp.escapeHtml(file.title)}">
-                        <i class="fas fa-download"></i>
-                    </a>
-                </div>
-            `).join('');
         }
 
-        document.getElementById('file-search').addEventListener('input', renderStaticFiles);
-        document.getElementById('file-subject').addEventListener('change', renderStaticFiles);
-        renderStaticFiles();
+        loadStaticFiles();
 
-        // ==================== TAB 3: AI TẠO ĐỀ ====================
+        // ----------------------------------------------------
+        // TÍNH NĂNG 3: AI TẠO ĐỀ ÔN TẬP
+        // ----------------------------------------------------
         const btnGenerate = document.getElementById('btn-generate');
         const genResult = document.getElementById('gen-result');
-        const btnCopyExam = document.getElementById('btn-copy-exam');
-        const btnPrintExam = document.getElementById('btn-print-exam');
-        let latestExamRaw = '';
 
         btnGenerate.addEventListener('click', async () => {
             const subject = document.getElementById('gen-subject').value;
             const level = document.getElementById('gen-level').value;
-            const topic = document.getElementById('gen-topic').value.trim();
 
             btnGenerate.disabled = true;
-            btnCopyExam.disabled = true;
-            btnPrintExam.disabled = true;
-            btnGenerate.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang biên soạn...';
+            btnGenerate.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Đang biên soạn...`;
             genResult.innerHTML = `
-                <div class="exam-placeholder">
-                    <i class="fas fa-cog fa-spin" style="color: var(--primary); opacity: 0.85;"></i>
-                    <p>AI đang biên soạn đề thi thử vào lớp 10 môn <strong>${EduApp.escapeHtml(subject)}</strong> (${EduApp.escapeHtml(level)}). Vui lòng đợi trong giây lát...</p>
+                <div class="flex flex-col items-center justify-center h-full text-primary space-y-4">
+                    <i class="fas fa-cog fa-spin text-5xl"></i>
+                    <p class="font-semibold animate-pulse">AI đang phân tích cấu trúc và sinh đề thi thử vào 10 môn ${subject} (${level}). Vui lòng đợi...</p>
                 </div>
             `;
 
-            const prompt = `Hãy tạo 01 đề thi thử tuyển sinh vào lớp 10 môn ${subject}, mức độ: ${level}${topic ? `, tập trung thêm vào chuyên đề: ${topic}` : ''}.`;
+            const prompt = `Tạo 01 đề thi thử tuyển sinh vào lớp 10 môn ${subject}, mức độ: ${level}.`;
 
             try {
-                const data = await EduApp.callChatAPI({
+                const data = await EduAPI.callChatAPI({
                     message: prompt,
                     type: 'taode'
                 });
-
-                latestExamRaw = data.reply || 'Không có dữ liệu phản hồi.';
-                genResult.innerHTML = EduApp.renderMarkdown(latestExamRaw) + AI_DISCLAIMER;
+                
+                const replyData = (data.reply || "Không có dữ liệu") + aiDisclaimerText;
+                
+                const cleanHTML = DOMPurify.sanitize(marked.parse(replyData));
+                genResult.innerHTML = cleanHTML;
                 renderMath(genResult);
-                btnCopyExam.disabled = false;
-                btnPrintExam.disabled = false;
+                
             } catch (err) {
-                const extraBtn = err.isStaticHostError
-                    ? `<div style="margin-top:10px;"><button type="button" class="btn btn-secondary btn-sm" onclick="EduApp.openApiSettingsModal()"><i class="fas fa-cog"></i> Cấu hình URL Vercel</button></div>`
-                    : '';
-                genResult.innerHTML = `<div class="notice notice-error"><i class="fas fa-exclamation-triangle"></i><div><strong>Lỗi tạo đề:</strong> ${EduApp.escapeHtml(err.message)}${extraBtn}</div></div>`;
+                genResult.innerHTML = `<div class="text-red-500 font-bold p-4 bg-red-50 rounded"><i class="fas fa-exclamation-triangle"></i> Lỗi: ${escapeHtml(err.message)}</div>`;
             } finally {
                 btnGenerate.disabled = false;
-                btnGenerate.innerHTML = '<i class="fas fa-magic"></i> AI Bắt Đầu Tạo Đề';
+                btnGenerate.innerHTML = `<i class="fas fa-cogs"></i> AI Bắt Đầu Tạo Đề`;
             }
         });
 
-        btnCopyExam.addEventListener('click', () => {
-            if (latestExamRaw) EduApp.copyText(latestExamRaw, btnCopyExam);
-        });
-
-        btnPrintExam.addEventListener('click', () => {
-            if (latestExamRaw) window.print();
-        });
     </script>
 </body>
 </html>
