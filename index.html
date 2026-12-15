@@ -3,266 +3,367 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang Chủ - Tư Vấn Học Tập Thông Minh</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta name="description" content="Hệ thống hỗ trợ học tập và hướng nghiệp thông minh cho học sinh THCS & THPT theo chương trình GDPT 2018: tư vấn tổ hợp môn lớp 10, trắc nghiệm Holland RIASEC, gia sư AI và tư vấn tuyển sinh đại học.">
+    <title>Trang Chủ - Tư Vấn Học Tập &amp; Hướng Nghiệp Thông Minh</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f7696'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='32' font-family='Arial'%3E🎓%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/styles.css">
     <style>
-        :root {
-            --primary-gradient: linear-gradient(135deg, #6DD5ED, #2193B0);
-            --secondary-gradient: linear-gradient(135deg, #FFC107, #FF8F00);
-            --text-dark: #2c3e50;
-            --text-light: #ecf0f1;
-            --bg-light: #fefefe;
-            --card-bg: #ffffff;
-            --shadow-subtle: rgba(0, 0, 0, 0.08);
-            --shadow-strong: rgba(0, 0, 0, 0.15);
-        }
-
-        body {
-            font-family: 'Open Sans', sans-serif;
-            margin: 0;
-            padding: 0;
-            background: var(--bg-light);
-            color: var(--text-dark);
-            text-align: center;
-            line-height: 1.7;
-            overflow-x: hidden;
-        }
-
-        /* Hero Section */
-        .hero-section {
-            background: var(--primary-gradient);
-            color: var(--text-light);
-            padding: 80px 20px;
+        .hero {
+            background: var(--gradient-hero);
+            color: #fff;
+            padding: 68px 20px 96px;
             position: relative;
+            text-align: center;
             overflow: hidden;
-            box-shadow: 0 4px 15px var(--shadow-subtle);
         }
 
-        .hero-section::before {
+        .hero::after {
             content: '';
             position: absolute;
-            bottom: 0;
+            bottom: -1px;
             left: 0;
             width: 100%;
-            height: 100px;
-            background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 1440 100" xmlns="http://www.w3.org/2000/svg"><path fill="%23fefefe" fill-opacity="1" d="M0,64L48,53.3C96,43,192,21,288,26.7C384,32,480,64,576,64C672,64,768,32,864,21.3C960,11,1056,21,1152,32C1248,43,1344,53,1392,58.7L1440,64L1440,100L1392,100C1344,100,1248,100,1152,100C1056,100,960,100,864,100C768,100,672,100,576,100C480,100,384,100,288,100C192,100,96,100,48,100L0,100Z"></path></svg>') no-repeat bottom center;
-            background-size: cover;
-            transform: translateY(1px);
+            height: 64px;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 1440 80' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23f4f8fb' d='M0,48 C240,88 480,8 720,42 C960,76 1200,16 1440,48 L1440,80 L0,80 Z'/%3E%3C/svg%3E") no-repeat bottom center;
+            background-size: 100% 100%;
+            pointer-events: none;
         }
 
-        .hero-content {
+        .hero-inner {
+            max-width: 780px;
+            margin: 0 auto;
             position: relative;
             z-index: 1;
-            max-width: 800px;
-            margin: 0 auto;
         }
 
-        .hero-content h1 {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 3.8em;
-            margin-bottom: 15px;
-            letter-spacing: 1.5px;
-            font-weight: 700;
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 18px;
         }
 
-        .hero-content p {
-            font-size: 1.3em;
-            opacity: 0.9;
-            margin-bottom: 40px;
-            max-width: 700px;
-            margin-left: auto;
-            margin-right: auto;
+        .hero h1 {
+            color: #fff;
+            font-size: clamp(1.85rem, 4.2vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -0.02em;
         }
 
-        /* Main Content Section */
-        .main-content {
-            max-width: 1200px;
-            margin: -50px auto 50px auto;
-            padding: 30px;
-            background-color: var(--bg-light);
-            border-radius: 15px;
-            box-shadow: 0 10px 30px var(--shadow-subtle);
-            position: relative;
-            z-index: 2;
+        .hero p {
+            font-size: clamp(0.98rem, 2vw, 1.15rem);
+            opacity: 0.92;
+            margin: 0 auto 28px;
+            max-width: 650px;
         }
 
-        .section-title {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 2.5em;
-            color: var(--text-dark);
-            margin-bottom: 40px;
-            position: relative;
-            display: inline-block;
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
         }
 
-        .section-title::after {
-            content: '';
-            display: block;
-            width: 80px;
-            height: 4px;
-            background: var(--primary-gradient);
-            margin: 10px auto 0;
-            border-radius: 2px;
+        .hero-btn-light {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
         }
 
-        /* TÙY CHỈNH LẠI GRID ĐỂ HIỂN THỊ 2x2 */
+        .hero-btn-light:hover {
+            background: #f0f9ff;
+        }
+
+        .hero-btn-outline {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .hero-btn-outline:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .section-heading h2 {
+            font-size: clamp(1.4rem, 3vw, 1.95rem);
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .section-heading p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 0.96rem;
+        }
+
         .features-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr); /* Ép hiển thị 2 cột */
-            gap: 30px;
-            padding: 20px 0;
-            max-width: 900px; /* Giới hạn chiều rộng để 2 thẻ không bị kéo dài quá mức trên màn hình lớn */
-            margin: 0 auto; /* Căn giữa khung grid */
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            max-width: 960px;
+            margin: 0 auto 40px;
         }
 
         .feature-card {
-            background-color: var(--card-bg);
-            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px;
             text-decoration: none;
-            color: var(--text-dark);
-            padding: 35px;
-            box-shadow: 0 5px 20px var(--shadow-subtle);
-            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            color: var(--text);
+            box-shadow: var(--shadow-sm);
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border: 1px solid #e0e0e0;
+            align-items: flex-start;
+            text-align: left;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
         }
 
         .feature-card:hover {
-            transform: translateY(-12px) scale(1.02);
-            box-shadow: 0 15px 40px var(--shadow-strong);
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: #93c5fd;
         }
 
-        .feature-card i {
-            font-size: 3.5em;
-            margin-bottom: 25px;
-            background: var(--primary-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: block;
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.55rem;
+            color: #fff;
+            background: var(--gradient-primary);
+            margin-bottom: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(15, 118, 150, 0.22);
         }
-        
-        .feature-card:nth-child(even) i {
-            background: var(--secondary-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+
+        .feature-card.warm .feature-icon {
+            background: var(--gradient-warm);
+            box-shadow: 0 6px 16px rgba(234, 88, 12, 0.22);
         }
 
         .feature-card h3 {
-            font-family: 'Montserrat', sans-serif;
-            font-size: 1.8em;
-            margin-bottom: 15px;
-            font-weight: 600;
-            color: var(--text-dark);
+            font-size: 1.22rem;
+            font-weight: 700;
+            margin-bottom: 10px;
         }
 
         .feature-card p {
-            font-size: 1.05em;
-            color: #555;
-            text-align: center;
+            font-size: 0.94rem;
+            color: var(--text-muted);
+            margin: 0 0 20px 0;
+            flex: 1;
         }
 
-        /* Footer */
-        .footer {
-            margin-top: 60px;
-            padding: 30px 20px;
-            font-size: 0.95em;
-            color: var(--text-light);
-            background: var(--text-dark);
-            box-shadow: 0 -4px 15px var(--shadow-subtle);
+        .feature-cta {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        /* Responsive */
-        @media (max-width: 992px) {
-            .hero-content h1 { font-size: 3em; }
-            .hero-content p { font-size: 1.1em; }
-            .main-content {
-                margin: -30px auto 30px auto;
-                padding: 25px;
-            }
-            .section-title { font-size: 2em; }
-            .feature-card { padding: 30px; }
-            .feature-card h3 { font-size: 1.6em; }
+        .feature-card.warm .feature-cta {
+            color: var(--amber-dark);
         }
 
-        /* Khi xuống màn hình điện thoại sẽ tự động xếp thành 1 cột */
+        .steps-section {
+            max-width: 960px;
+            margin: 0 auto 36px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .step-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .step-num {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .step-box h4 {
+            font-size: 0.98rem;
+            margin-bottom: 6px;
+        }
+
+        .step-box p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
         @media (max-width: 768px) {
-            .hero-section { padding: 60px 15px; }
-            .hero-content h1 { font-size: 2.5em; }
-            .hero-content p {
-                font-size: 1em;
-                margin-bottom: 30px;
+            .hero {
+                padding: 48px 16px 76px;
             }
-            .main-content { padding: 20px; }
-            .section-title { font-size: 1.8em; }
-            
-            .features-grid {
-                grid-template-columns: 1fr; /* Trở về 1 cột trên điện thoại */
-                max-width: 100%;
+            .features-grid,
+            .steps-grid {
+                grid-template-columns: 1fr;
             }
-            
-            .feature-card { padding: 25px; }
-            .feature-card i {
-                font-size: 3em;
-                margin-bottom: 20px;
+            .feature-card {
+                padding: 22px;
             }
-            .feature-card h3 { font-size: 1.4em; }
-        }
-
-        @media (max-width: 480px) {
-            .hero-section { padding: 40px 10px; }
-            .hero-content h1 { font-size: 2em; }
-            .hero-content p { font-size: 0.9em; }
         }
     </style>
 </head>
 <body>
-    <div class="hero-section">
-        <div class="hero-content">
-            <h1>Khám phá Con Đường Học Vấn Của Bạn</h1>
-            <p>Trang web của chúng tôi cung cấp các công cụ thông minh giúp bạn đưa ra những quyết định học tập sáng suốt, từ định hướng cấp 3 đến lựa chọn ngành nghề đại học mơ ước.</p>
-        </div>
-    </div>
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="index.html" class="brand">
+                <span class="brand-icon"><i class="fas fa-graduation-cap"></i></span>
+                <span>Hướng Nghiệp 2018</span>
+            </a>
 
-    <div class="main-content">
-        <h2 class="section-title">Các Tính Năng Nổi Bật</h2>
-        
+            <nav class="nav-links" id="nav-links" aria-label="Điều hướng chính">
+                <a href="index.html" class="active">Trang chủ</a>
+                <a href="tuvantohop.html">Tổ hợp lớp 10</a>
+                <a href="holland_ai.html">Holland AI</a>
+                <a href="hotrohoctap.html">Tư vấn ĐH</a>
+                <a href="hocluyen.html">Hỗ trợ học tập</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button type="button" class="icon-btn" id="btn-api-settings" title="Cấu hình máy chủ AI (Vercel)" aria-label="Cấu hình máy chủ AI">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button type="button" class="icon-btn nav-toggle" id="nav-toggle" aria-label="Mở menu" aria-expanded="false">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-badge">
+                <i class="fas fa-sparkles"></i> Đồng hành cùng học sinh GDPT 2018
+            </div>
+            <h1>Khám Phá Con Đường Học Vấn Của Bạn</h1>
+            <p>
+                Hệ thống công cụ thông minh giúp học sinh phân tích năng lực học tập, khám phá sở thích nghề nghiệp RIASEC, ôn luyện thi vào 10 và tra cứu định hướng đại học.
+            </p>
+            <div class="hero-actions">
+                <a href="tuvantohop.html" class="btn hero-btn-light">
+                    <i class="fas fa-compass"></i> Tư vấn tổ hợp lớp 10
+                </a>
+                <a href="holland_ai.html" class="btn hero-btn-outline">
+                    <i class="fas fa-brain"></i> Làm trắc nghiệm Holland
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <main class="page-container">
+        <div class="section-heading">
+            <h2>Các Tính Năng Nổi Bật</h2>
+            <p>Chọn công cụ phù hợp với nhu cầu học tập và định hướng hiện tại của bạn</p>
+        </div>
+
         <div class="features-grid">
-            <!-- Thẻ 1 -->
             <a href="tuvantohop.html" class="feature-card">
-                <i class="fas fa-graduation-cap"></i> 
+                <div class="feature-icon"><i class="fas fa-graduation-cap"></i></div>
                 <h3>Tư vấn Tổ hợp vào 10</h3>
-                <p>Công cụ phân tích tự động giúp bạn chọn tổ hợp môn tối ưu để vào cấp 3.</p>
+                <p>Phân tích điểm học tập lớp 6–9 kết hợp xu hướng Holland để gợi ý cụm môn lựa chọn phù hợp chương trình GDPT 2018.</p>
+                <span class="feature-cta">Bắt đầu phân tích <i class="fas fa-arrow-right"></i></span>
             </a>
-            
-            <!-- Thẻ 2 -->
-            <a href="hotrohoctap.html" class="feature-card">
-                <i class="fas fa-robot"></i> 
+
+            <a href="hotrohoctap.html" class="feature-card warm">
+                <div class="feature-icon"><i class="fas fa-robot"></i></div>
                 <h3>Chatbot AI Tư vấn Đại học</h3>
-                <p>Chatbot thông minh hỗ trợ định hướng ngành, trường theo dự định tương lai của bạn.</p>
+                <p>Trợ lý AI tra cứu thông tin tuyển sinh, tổ hợp xét tuyển và ngành học đại học từ nguồn chính thức, có trích dẫn rõ ràng.</p>
+                <span class="feature-cta">Hỏi trợ lý AI <i class="fas fa-arrow-right"></i></span>
             </a>
-            
-            <!-- Thẻ 3 -->
+
             <a href="hocluyen.html" class="feature-card">
-                <i class="fas fa-book-reader"></i> 
-                <h3>Hỗ trợ Học tập</h3>
-                <p>Gia sư AI giải bài tập, kho đề thi vào 10 và hệ thống tự động tạo đề ôn tập.</p>
+                <div class="feature-icon"><i class="fas fa-book-reader"></i></div>
+                <h3>Trung Tâm Hỗ Trợ Học Tập</h3>
+                <p>Gia sư AI giải bài tập chi tiết từng bước, kho đề thi vào 10 tham khảo và hệ thống AI tự biên soạn đề ôn luyện.</p>
+                <span class="feature-cta">Vào phòng luyện tập <i class="fas fa-arrow-right"></i></span>
             </a>
-            
-            <!-- Thẻ 4 (Mới thêm) -->
-            <a href="holland_ai.html" class="feature-card">
-                <i class="fas fa-brain"></i> 
-                <h3>AI Holland Code</h3>
-                <p>Xác định tính cách và định hướng ngành học phù hợp thông qua phỏng vấn tâm lý với AI.</p>
+
+            <a href="holland_ai.html" class="feature-card warm">
+                <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                <h3>AI Holland Code (RIASEC)</h3>
+                <p>Trắc nghiệm sở thích nghề nghiệp trực quan với biểu đồ Radar và trò chuyện cùng chuyên gia AI để hiểu rõ thế mạnh bản thân.</p>
+                <span class="feature-cta">Khám phá bản thân <i class="fas fa-arrow-right"></i></span>
             </a>
         </div>
-    </div>
 
-    <div class="footer">
-        <p>&copy; 2026</p>
-    </div>
+        <section class="steps-section">
+            <div class="section-heading">
+                <h2>Lộ Trình Định Hướng Gợi Ý</h2>
+            </div>
+            <div class="steps-grid">
+                <div class="step-box">
+                    <div class="step-num">1</div>
+                    <h4>Khám phá sở thích RIASEC</h4>
+                    <p>Thực hiện 12 câu hỏi trắc nghiệm Holland để xác định 3 nhóm tính cách nổi trội nhất của bạn.</p>
+                </div>
+                <div class="step-box">
+                    <div class="step-num">2</div>
+                    <h4>Phân tích bảng điểm THCS</h4>
+                    <p>Nhập điểm lớp 6–9 hoặc tải file Excel mẫu để kết hợp năng lực học tập với mã Holland đã lưu.</p>
+                </div>
+                <div class="step-box">
+                    <div class="step-num">3</div>
+                    <h4>Ôn luyện &amp; Tra cứu ngành học</h4>
+                    <p>Dùng Gia sư AI, Tạo đề vào 10 và Chatbot Tuyển sinh để chuẩn bị vững vàng cho kỳ thi sắp tới.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-links">
+                <a href="tuvantohop.html">Tư vấn tổ hợp lớp 10</a>
+                <a href="holland_ai.html">Trắc nghiệm Holland</a>
+                <a href="hotrohoctap.html">Tư vấn Đại học</a>
+                <a href="hocluyen.html">Hỗ trợ Học tập</a>
+            </div>
+            <p><strong>Hệ Thống Hỗ Trợ Học Tập &amp; Hướng Nghiệp Thông Minh</strong> • Nhóm Nghiên cứu Học sinh</p>
+            <p>&copy; 2026 • Thông tin và kết quả phân tích chỉ mang tính chất tham khảo.</p>
+        </div>
+    </footer>
+
+    <script src="assets/app.js"></script>
 </body>
 </html>
